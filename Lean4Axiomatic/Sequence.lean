@@ -1,43 +1,95 @@
 module
-public import Lean4Axiomatic.Natural
+public import Lean4Axiomatic.AbstractAlgebra.Substitutive
 
 @[expose] public section
 
 namespace Lean4Axiomatic
 
-open Natural (step)
-open Relation.Equivalence (EqvOp)
+open Lean4Axiomatic.Relation.Equivalence (EqvOp)
 
 /-! # Sequences -/
 
 /-! ## Axioms / Definitions -/
 
-/-- An infinite, ordered collection of the provided `Sort`'s values. -/
-structure Sequence (ℕ : Type) (α : Sort u) [Natural ℕ] [EqvOp α] where
+/-- A _unit discrete_ type has the properties needed for indexing a sequence. -/
+class UnitDiscrete (α : Type u) [LE α] [LT α] where
   /--
-  The element identified by the provided index value.
+  Ensures the _less than_ relation is compatible with
+  _less than or equivalent to_.
 
-  Using this basic definition until there's a need for a more general one. It
-  works well because the natural numbers are infinite and ordered, so assigning
-  an element to each of them gives us the properties we want for a sequence.
+  Note: this is only needed until a better ordering typeclass is available, to
+  replace `LE` and `LT`.
   -/
-  _at (index : ℕ) : α
+  lt_to_le {x y : α} : x < y → x ≤ y
+
+  /--
+  Increment: the value "immediately following" the provided value.
+
+  When indexing into a sequence, this enables us to go from one element to the
+  next.
+  -/
+  inc : α → α
+
+  /--
+  Increment always produces a larger value.
+
+  Without this requirement, `inc` might stay in place, or move backward.
+  -/
+  inc_greater {x : α} : x < inc x
+
+  /--
+  An increment is the smallest possible gap between values.
+
+  Without this requirement, `inc` might skip over valid indices.
+  -/
+  inc_minimal {x y : α} : inc x ≤ y ∨ y ≤ x
+
+export UnitDiscrete (inc)
+
+/-- Increment the right operand of _less than or equivalent to_. -/
+theorem UnitDiscrete.inc_extend_le
+    {α : Type u} [LE α] [LT α] [Trans (α := α) (· ≤ ·) (· < ·) (· < ·)]
+    [UnitDiscrete α] {x y : α} : x ≤ y → x ≤ inc y
+    := by
+  intro (_ : x ≤ y)
+  show x ≤ inc y
+
+  have : x < inc y := trans ‹x ≤ y› inc_greater
+  have : x ≤ inc y := lt_to_le ‹x < inc y›
+  exact this
+
+variable
+  {ι : Type u}
+    [EqvOp ι] [LE ι] [LT ι] [UnitDiscrete ι]
+    [Trans (α := ι) (· ≤ ·) (· ≃ ·) (· ≤ ·)]
+
+/--
+An infinite, ordered collection of values of type `α`, indexed by values of
+type `ι` starting at `base`.
+-/
+structure Sequence (base : ι) (α : Type v) [EqvOp α] [UnitDiscrete ι] where
+  /-- The element identified by the provided index value. -/
+  _at {idx : ι} : base ≤ idx → α
 
   /-- Equivalent index values produce equivalent elements. -/
-  subst {n₁ n₂ : ℕ} : n₁ ≃ n₂ → _at n₁ ≃ _at n₂
+  subst
+    {n₁ n₂ : ι} {p : base ≤ n₁} (idx_eqv : n₁ ≃ n₂)
+    : have : base ≤ n₂ := trans ‹base ≤ n₁› ‹n₁ ≃ n₂›
+      _at ‹base ≤ n₁› ≃ _at ‹base ≤ n₂›
 
 namespace Sequence
 
-variable {ℕ : Type} [Natural ℕ]
-
 /-- Enable indexing notation for sequences. -/
 instance seq_getElem_inst
-    {α : Type u} [EqvOp α]
+    {base : ι} {α : Type v} [EqvOp α]
     : GetElem
-        (coll := Sequence ℕ α) (idx := ℕ) (elem := α) (valid := λ _ _ => True)
+        (coll := Sequence base α) (idx := ι) (elem := α)
+        (valid := λ _ i => base ≤ i)
     := {
-  getElem s n _ := s._at n
+  getElem s _ p := s._at p
 }
+
+/-! ## Derived properties -/
 
 /--
 Equivalent index values produce equivalent elements.
@@ -46,146 +98,70 @@ Corollary of `Sequence.subst` that uses indexing syntax, for use with `gcongr`.
 -/
 @[gcongr]
 theorem at_substR
-    {α : Type u} [EqvOp α] {s : Sequence ℕ α} {n₁ n₂ : ℕ}
-    : n₁ ≃ n₂ → s[n₁] ≃ s[n₂]
+    {base : ι} {α : Type v} [EqvOp α] {s : Sequence base α}
+    {n₁ n₂ : ι} {p : base ≤ n₁} (idx_eqv : n₁ ≃ n₂)
+    : have : base ≤ n₂ := trans ‹base ≤ n₁› ‹n₁ ≃ n₂›
+      s[n₁] ≃ s[n₂]
     := by
-  intro (_ : n₁ ≃ n₂)
+  intro (_ : base ≤ n₂)
   show s[n₁] ≃ s[n₂]
   exact s.subst ‹n₁ ≃ n₂›
 
-/--
-A sequence is _linked_ by a property when that property holds between
-consecutive elements.
--/
-def linked
-    {α : Type u} [EqvOp α] (P : α → α → Prop) (s : Sequence ℕ α) : Prop
-    :=
-  (n : ℕ) → P s[n] s[step n]
-
-/-- When each value in a sequence is less than the one preceding it. -/
-def InfiniteDescent {α : Type u} [EqvOp α] [LT α] (s : Sequence ℕ α) : Prop :=
-  s.linked (· > ·)
-
-/-! ## Derived properties -/
-
 /-- Apply a function to every element of a sequence. -/
 def map
-    {α : Type u} {β : Type v} [EqvOp α] [EqvOp β]
+    {base : ι} {α : Type v} {β : Type w} [EqvOp α] [EqvOp β]
     (f : α → β) [AA.Substitutive₁ f (· ≃ ·) (· ≃ ·)]
-    (s : Sequence ℕ α) : Sequence ℕ β
+    (s : Sequence base α) : Sequence base β
     :=
-  let map_at (n : ℕ) := f s[n]
-  have map_at_subst {n₁ n₂ : ℕ} : n₁ ≃ n₂ → map_at n₁ ≃ map_at n₂ := by
-    intro (_ : n₁ ≃ n₂)
-    show map_at n₁ ≃ map_at n₂
+  let map_at {n : ι} (p : base ≤ n) := f s[n]
+
+  have map_at_subst
+      {n₁ n₂ : ι} {p : base ≤ n₁} (idx_eqv : n₁ ≃ n₂)
+      : have : base ≤ n₂ := trans ‹base ≤ n₁› ‹n₁ ≃ n₂›
+        map_at ‹base ≤ n₁› ≃ map_at ‹base ≤ n₂›
+      := by
+    intro (_ : base ≤ n₂)
+    show map_at ‹base ≤ n₁› ≃ map_at ‹base ≤ n₂›
 
     calc
-      _ = map_at n₁ := rfl
-      _ = f s[n₁]   := rfl
-      _ ≃ f s[n₂]   := AA.subst₁ (by srw [‹n₁ ≃ n₂›])
-      _ = map_at n₂ := rfl
+      _ = map_at ‹base ≤ n₁› := rfl
+      _ = f s[n₁]            := rfl
+      _ ≃ f s[n₂]            := AA.subst₁ (by srw [‹n₁ ≃ n₂›])
+      _ = map_at ‹base ≤ n₂› := rfl
 
-  show Sequence ℕ β from {
+  show Sequence base β from {
     _at := map_at
     subst := map_at_subst
   }
 
 /-- How to compute the element of a mapped sequence at an index. -/
 theorem map_index
-    {α : Type u} {β : Type v} [EqvOp α] [EqvOp β]
-    {f : α → β} [AA.Substitutive₁ f (· ≃ ·) (· ≃ ·)] {s : Sequence ℕ α} {n : ℕ}
+    {base : ι} {α : Type v} {β : Type w} [EqvOp α] [EqvOp β]
+    {f : α → β} [AA.Substitutive₁ f (· ≃ ·) (· ≃ ·)]
+    {s : Sequence base α} {n : ι} {p : base ≤ n}
     : (s.map f)[n] ≃ f s[n]
     :=
   Rel.refl
 
-/-- Build a sequence by repeatedly applying a function to a starting value. -/
-def iterate
-    (ℕ : Type) [Natural ℕ] {α : Type} [EqvOp α]
-    (init : α) (next : α → α) [AA.Substitutive₁ next (· ≃ ·) (· ≃ ·)]
-    : Sequence ℕ α
-    :=
-  let nth (n : ℕ) : α := Natural.rec_on n init next
-
-  have nth_subst {n₁ n₂ : ℕ} : n₁ ≃ n₂ → nth n₁ ≃ nth n₂ := by
-    intro (_ : n₁ ≃ n₂)
-    show nth n₁ ≃ nth n₂
-    calc
-      _ = nth n₁                      := rfl
-      _ = Natural.rec_on n₁ init next := rfl
-      _ ≃ Natural.rec_on n₂ init next := by srw [‹n₁ ≃ n₂›]
-      _ = nth n₂                      := rfl
-
-  show Sequence ℕ α from {
-    _at := nth
-    subst := nth_subst
-  }
+variable [Trans (α := ι) (· ≤ ·) (· < ·) (· < ·)]
 
 /--
-When a sequence is generated by iteration, the starting element is located at
-index zero.
+A sequence is _linked_ by a property when that property holds between
+consecutive elements.
 -/
-theorem iterate_at_zero
-    {α : Type} [EqvOp α]
-    {init : α} {next : α → α} [AA.Substitutive₁ next (· ≃ ·) (· ≃ ·)]
-    : (iterate ℕ init next)[0] ≃ init
+def linked
+    {base : ι} {α : Type v} [EqvOp α] (P : α → α → Prop) (s : Sequence base α)
+    : Prop
     :=
-  Natural.rec_on_zero
+  {n : ι} → (p : base ≤ n) →
+    have : base ≤ inc n := UnitDiscrete.inc_extend_le ‹base ≤ n›
+    P s[n] s[inc n]
 
-/--
-When a sequence is generated by iteration, applying the iteration function to
-an element produces the immediately following element.
--/
-theorem iterate_at_step
-    {α : Type} [EqvOp α]
-    {init : α} {next : α → α} {n : ℕ} [AA.Substitutive₁ next (· ≃ ·) (· ≃ ·)]
-    : (iterate ℕ init next)[step n] ≃ next (iterate ℕ init next)[n]
+/-- When each value in a sequence is less than the one preceding it. -/
+def InfiniteDescent
+    {base : ι} {α : Type v} [EqvOp α] [LT α] (s : Sequence base α) : Prop
     :=
-  Natural.rec_on_step
-
-/--
-When a binary property holds between every input to a function and its
-associated output, then the sequence generated by iteration of the function is
-linked by that property.
-
-This allows an implicit iteration given by a function and a property to be
-converted into an explicit iterative sequence.
--/
-theorem iterate_chain
-    {α : Type} [EqvOp α]
-    {P : α → α → Prop} [AA.Substitutive₂ P AA.tc (· ≃ ·) (· → ·)]
-    {init : α} {next : α → α} [AA.Substitutive₁ next (· ≃ ·) (· ≃ ·)]
-    (P_link : (x : α) → P x (next x))
-    : (iterate ℕ init next).linked P
-    := by
-  intro (n : ℕ)
-  let s := iterate ℕ init next
-  let motive x := P s[x] s[step x]
-  show motive n
-
-  apply Natural.cases_on
-  case zero =>
-    show motive 0
-    have : P init (next init) := P_link init
-    have : P (iterate ℕ init next)[0] (next init) :=
-      AA.substLFn (Rel.symm iterate_at_zero) ‹P init (next init)›
-    have : P s[0] (next init) := this
-    have : P s[0] (next (iterate ℕ init next)[0]) :=
-      AA.substRFn (AA.subst₁ (Rel.symm iterate_at_zero)) ‹P s[0] (next init)›
-    have : P s[0] (iterate ℕ init next)[step 0] :=
-      AA.substRFn (Rel.symm iterate_at_step) this
-    have : P s[0] s[step 0] := this
-    have : motive 0 := this
-    exact this
-  case step =>
-    intro (m : ℕ)
-    show motive (step m)
-    have : P s[step m] (next s[step m]) := P_link s[step m]
-    have : P s[step m] (next (iterate ℕ init next)[step m]) := this
-    have : P s[step m] (iterate ℕ init next)[step (step m)] :=
-      AA.substRFn (Rel.symm iterate_at_step) this
-    have : P s[step m] s[step (step m)] := this
-    have : motive (step m) := this
-    exact this
+  s.linked (· > ·)
 
 /--
 A sequence obeying a chain property that applies a function to both sequence
@@ -196,53 +172,28 @@ In other words, a function can be moved between the chain property and the
 sequence.
 -/
 theorem map_chain
-    {α : Type u} {β : Type v} [EqvOp α] [EqvOp β] {s : Sequence ℕ α}
+    {base : ι} {α : Type v} {β : Type w} [EqvOp α] [EqvOp β]
+    {s : Sequence base α}
     {P : β → β → Prop} [AA.Substitutive₂ P AA.tc (· ≃ ·) (· → ·)]
     {f : α → β} [AA.Substitutive₁ f (· ≃ ·) (· ≃ ·)]
-    (orig_chain : (n : ℕ) → P (f s[n]) (f s[step n]))
+    (orig_chain
+      : {n : ι} → (p : base ≤ n) →
+        have : base ≤ inc n := UnitDiscrete.inc_extend_le ‹base ≤ n›
+        P (f s[n]) (f s[inc n]))
     : (s.map f).linked P
     :=
-  let chain (n : ℕ) : P (s.map f)[n] (s.map f)[step n] :=
-    have : P (f s[n]) (f s[step n]) := orig_chain n
-    have : P (s.map f)[n] (f s[step n]) := AA.substLFn (Rel.symm map_index) this
-    have : P (s.map f)[n] (s.map f)[step n] :=
+  let chain
+      {n : ι} (p : base ≤ n)
+      : have : base ≤ inc n := UnitDiscrete.inc_extend_le ‹base ≤ n›
+        P (s.map f)[n] (s.map f)[inc n]
+      := by
+    intro (_ : base ≤ inc n)
+    have : P (f s[n]) (f s[inc n]) := orig_chain ‹base ≤ n›
+    have : P (s.map f)[n] (f s[inc n]) := AA.substLFn (Rel.symm map_index) this
+    have : P (s.map f)[n] (s.map f)[inc n] :=
       AA.substRFn (Rel.symm map_index) this
-    this
+    exact this
   have : (s.map f).linked P := chain
   this
-
-/-- No natural number sequence is in infinite descent. -/
-theorem inf_desc_impossible
-    {s : Sequence ℕ ℕ} : ¬(InfiniteDescent s)
-    := by
-  intro (_ : InfiniteDescent s)
-  have desc_at (n : ℕ) : s[n] > s[step n] := ‹InfiniteDescent s› n
-  show False
-
-  have : s[0] > s[1] := calc
-    _ = s[0]      := rfl
-    _ > s[step 0] := desc_at 0
-    _ ≃ s[1]      := by srw [←Natural.literal_step]
-
-  have : s[0] ≤ s[1] :=
-    have lower_bound_at_index : (k n : ℕ) → s[n] ≥ k := by
-      apply Natural.ind
-      case zero =>
-        intro (n : ℕ)
-        show s[n] ≥ 0
-        exact Natural.ge_zero
-      case step =>
-        intro (m : ℕ) (ih : (n : ℕ) → s[n] ≥ m) (n : ℕ)
-        show s[n] ≥ step m
-        have : s[n] > m := calc
-          _ = s[n]      := rfl
-          _ > s[step n] := desc_at n
-          _ ≥ m         := ih (step n)
-        have : s[n] ≥ step m := Natural.lt_step_le.mp ‹s[n] > m›
-        exact this
-    show s[0] ≤ s[1] from lower_bound_at_index s[0] 1
-
-  have : False := Natural.le_gt_false ‹s[0] ≤ s[1]› ‹s[0] > s[1]›
-  exact this
 
 end Lean4Axiomatic.Sequence

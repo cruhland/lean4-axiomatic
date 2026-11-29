@@ -1,6 +1,6 @@
 module
 public import Lean4Axiomatic.Integer.Induction
-public import Lean4Axiomatic.Sequence
+public import Lean4Axiomatic.Natural.Sequence
 
 @[expose] public section
 
@@ -1496,6 +1496,23 @@ theorem pos_gt_iff_ge {a : ℤ} : a > 0 ↔ a ≥ 1 := calc
   _ ↔ a ≥ 0 + 1 := lt_iff_le_incL
   _ ↔ a ≥ 1     := Rel.iff_subst_eqv le_substL_eqv AA.identL
 
+/-- The integers are a _unit discrete_ type. -/
+instance unit_discrete_int_inst : UnitDiscrete ℤ :=
+  have lt_to_le {a b : ℤ} : a < b → a ≤ b := le_split.mpr ∘ .inl
+  let inc := (· + 1)
+
+  have inc_minimal {a b : ℤ} : inc a ≤ b ∨ b ≤ a :=
+    match show a < b ∨ a ≥ b from lt_or_ge with
+    | .inl (_ : a < b) => .inl (show inc a ≤ b from lt_iff_le_incL.mp ‹a < b›)
+    | .inr (_ : b ≤ a) => .inr ‹b ≤ a›
+
+  show UnitDiscrete ℤ from {
+    lt_to_le := lt_to_le
+    inc := inc
+    inc_greater := lt_inc
+    inc_minimal := inc_minimal
+  }
+
 /--
 Every nonnegative integer is equivalent to a natural number.
 
@@ -1874,11 +1891,11 @@ def ind_from
 An integer sequence cannot decrease forever while staying above a fixed value.
 -/
 theorem bounded_inf_desc_impossible
-    {s : Sequence ℕ ℤ} {b : ℤ} (bounded : (n : ℕ) → s[n] > b)
+    {s : Sequence 0 ℤ} {b : ℤ} (bounded : (n : ℕ) → s[n] > b)
     : ¬(InfiniteDescent s)
     := by
   intro (_ : InfiniteDescent s)
-  have desc_at (n : ℕ) : s[n] > s[step n] := ‹InfiniteDescent s› n
+  have desc_at (n : ℕ) : s[n] > s[step n] := ‹InfiniteDescent s› Natural.ge_zero
   show False
 
   have : s[0] > s[1] := calc
