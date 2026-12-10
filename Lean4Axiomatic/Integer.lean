@@ -34,8 +34,8 @@ construct an instance.
 **Class parameters**
 - `Natural ℕ`: Evidence that `ℕ` implements the natural numbers.
 -/
-class Integer {ℕ : outParam Type} [Natural ℕ] (ℤ : Type) where
-  toCore : Core (ℕ := ℕ) ℤ
+class Integer {ℕ : outParam Type} [Natural ℕ] (ℤ : outParam Type) where
+  toCore : Core ℤ
   toAddition : Addition ℤ
   toMultiplication : Multiplication ℤ
   toExponentiation : Natural.Exponentiation ℕ ℤ
@@ -70,7 +70,7 @@ Class providing the canonical name for the
 [_signum_ function](https://en.wikipedia.org/wiki/Sign_function) on any type.
 -/
 class Sgn.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
     (α : Type)
     extends Integer.Sgn.Ops (ℤ := ℤ) α
 

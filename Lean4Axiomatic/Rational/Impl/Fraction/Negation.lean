@@ -7,7 +7,7 @@ public import Lean4Axiomatic.Rational.Negation
 namespace Lean4Axiomatic.Rational.Impl.Fraction
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /-! ## Negation and subtraction on fractions -/
 
@@ -15,7 +15,7 @@ variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
 def neg : Fraction ℤ → Fraction ℤ
 | p//q => (-p)//q
 
-instance negation_ops : Negation.Ops (Fraction ℤ) := {
+scoped instance negation_ops : Negation.Ops (Fraction ℤ) := {
   neg := neg
 }
 
@@ -100,14 +100,14 @@ integers.
 theorem add_inverseR {p : Fraction ℤ} : p + -p ≃ 0 :=
   eqv_trans add_comm add_inverseL
 
-instance negation_props : Negation.Props (Fraction ℤ) := {
+scoped instance negation_props : Negation.Props (Fraction ℤ) := {
   neg_subst := neg_subst
   neg_compat_from_integer := neg_compat_from_integer
   add_inverseL := add_inverseL
   add_inverseR := add_inverseR
 }
 
-instance negation : Negation (Fraction ℤ) := {
+scoped instance negation : Negation (Fraction ℤ) := {
   toOps := negation_ops
   toProps := negation_props
 }
@@ -120,15 +120,15 @@ Subtraction of fractions.
 -/
 def sub (p q : Fraction ℤ) : Fraction ℤ := p + (-q)
 
-instance subtraction_ops : Subtraction.Ops (Fraction ℤ) := {
+scoped instance subtraction_ops : Subtraction.Ops (Fraction ℤ) := {
   sub := sub
 }
 
-instance subtraction_props : Subtraction.Props (Fraction ℤ) := {
+scoped instance subtraction_props : Subtraction.Props (Fraction ℤ) := {
   sub_add_neg := eqv_refl
 }
 
-instance subtraction : Subtraction (Fraction ℤ) := {
+scoped instance subtraction : Subtraction (Fraction ℤ) := {
   toOps := subtraction_ops
   toProps := subtraction_props
 }

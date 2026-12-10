@@ -23,24 +23,24 @@ open Lean4Axiomatic.Relation.Equivalence (EqvOp)
 Provides "handler" functions for the structures traversed during induction.
 -/
 class Induction.Context
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    {ℚ : Type} [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    {ℚ : Type} [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ] (motive : ℚ → Sort u) [IndexedFamily motive]
     where
   /-- Handler for a ratio of integers (this is the only one for rationals). -/
-  on_ratio (a b : ℤ) [AP (b ≄ 0)] : motive (a / b)
+  on_ratio (a b : ℤ) [AP (b ≄ 0)] : motive (a/b)
 
   /-- The `on_ratio` handler respects equivalence of ratios. -/
   on_ratio_subst
     {a₁ b₁ a₂ b₂ : ℤ} [AP (b₁ ≄ 0)] [AP (b₂ ≄ 0)]
-    (ratio_eqv : (a₁:ℚ) / b₁ ≃ a₂ / b₂)
+    (ratio_eqv : (a₁:ℚ)/b₁ ≃ a₂/b₂)
     : fsubst ratio_eqv (on_ratio a₁ b₁) ≃ on_ratio a₂ b₂
 
 /-- The fundamental induction operations on rational numbers. -/
 @[univ_out_params]
 class Induction.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ]
     where
 
@@ -57,8 +57,8 @@ Convenience function that enables using `ctx.ind_ratio` instead of
 `ind_ratio ctx`.
 -/
 def Induction.Context.ind_ratio
-    {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    {ℚ : Type} [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+    {ℚ : Type} [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ] [Ops ℚ]
     {motive : ℚ → Sort u} [IndexedFamily motive]
     : (ctx : Context motive) → (p : ℚ) → motive p
@@ -67,14 +67,14 @@ def Induction.Context.ind_ratio
 
 /-- Properties of rational induction operations. -/
 class Induction.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ] [Ops ℚ]
     where
   /-- The computational behavior of rational number induction. -/
   ind_ratio_eval
     {motive : ℚ → Sort u} [IndexedFamily motive] (ctx : Context motive)
-    {a b : ℤ} [AP (b ≄ 0)] : ctx.ind_ratio (a / b) ≃ ctx.on_ratio a b
+    {a b : ℤ} [AP (b ≄ 0)] : ctx.ind_ratio (a/b) ≃ ctx.on_ratio a b
 
   /-- Rational number induction respects equivalence. -/
   ind_ratio_subst
@@ -84,8 +84,8 @@ class Induction.Props
 
 /-- All rational number induction axioms. -/
 class Induction.{u}
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ]
     where
   toOps : Induction.Ops.{u} ℚ
@@ -97,15 +97,15 @@ attribute [instance] Induction.toProps
 /-! ## Derived properties -/
 
 variable
-  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ]
   [Reciprocation ℚ] [Division ℚ] [Induction ℚ]
 
 /-- Create a rational induction context for a `ℚ → Prop` motive. -/
 @[implicit_reducible]
 def ind_ctx_prop
     {motive : ℚ → Prop} [IndexedFamily motive]
-    (on_ratio : (a b : ℤ) → [AP (b ≄ 0)] → motive (a / b))
+    (on_ratio : (a b : ℤ) → [AP (b ≄ 0)] → motive (a/b))
     : Induction.Context motive
     := {
   on_ratio := on_ratio
@@ -121,7 +121,7 @@ def ind_ctx_const
     {X : Sort u} [EqvOp X] {on_ratio : (a b : ℤ) → [AP (b ≄ 0)] → X}
     (on_ratio_subst :
       {a₁ b₁ a₂ b₂ : ℤ} → [AP (b₁ ≄ 0)] → [AP (b₂ ≄ 0)] →
-      (a₁:ℚ) / b₁ ≃ a₂ / b₂ → on_ratio a₁ b₁ ≃ on_ratio a₂ b₂)
+      (a₁:ℚ)/b₁ ≃ a₂/b₂ → on_ratio a₁ b₁ ≃ on_ratio a₂ b₂)
     : Induction.Context (λ (_ : ℚ) => X)
     := {
   on_ratio := on_ratio
@@ -135,7 +135,7 @@ Syntax sugar; enables `ctx.ind_ratio_eval` to be used instead of
 theorem Induction.Context.ind_ratio_eval
     {motive : ℚ → Sort u} [IndexedFamily motive]
     : (ctx : Context motive) → {a b : ℤ} → [AP (b ≄ 0)] →
-      ctx.ind_ratio (a / b) ≃ ctx.on_ratio a b
+      ctx.ind_ratio (a/b) ≃ ctx.on_ratio a b
     :=
   Induction.Props.ind_ratio_eval
 
@@ -159,7 +159,7 @@ def Induction.Context.rec_ratio
 /-- The computational behavior of rational number recursion. -/
 theorem Induction.Context.rec_ratio_eval
     {X : Sort u} [EqvOp X] (ctx : Context (λ (_ : ℚ) => X))
-    : {a b : ℤ} → [AP (b ≄ 0)] → ctx.rec_ratio (a / b) ≃ ctx.on_ratio a b
+    : {a b : ℤ} → [AP (b ≄ 0)] → ctx.rec_ratio (a/b) ≃ ctx.on_ratio a b
     :=
   ctx.ind_ratio_eval
 
@@ -175,7 +175,7 @@ structure AsRatio (p : ℚ) where
   a : ℤ
   b : ℤ
   b_nonzero : AP (b ≄ 0)
-  p_eqv : p ≃ a / b
+  p_eqv : p ≃ a/b
 
 /-- Given a rational number, generate the integer ratio it's equivalent to. -/
 def as_ratio (p : ℚ) : AsRatio p := by
@@ -186,9 +186,9 @@ def as_ratio (p : ℚ) : AsRatio p := by
     intro (_ : x₁ ≃ x₂) (_ : AsRatio x₁)
     show AsRatio x₂
     have (AsRatio.mk (a : ℤ) (b : ℤ) (_ : AP (b ≄ 0)) x₁_eqv) := ‹AsRatio x₁›
-    have : x₁ ≃ a / b := x₁_eqv
-    have : x₂ ≃ a / b := eqv_trans (eqv_symm ‹x₁ ≃ x₂›) ‹x₁ ≃ a / b›
-    have : AsRatio x₂ := AsRatio.mk a b ‹AP (b ≄ 0)› ‹x₂ ≃ a / b›
+    have : x₁ ≃ a/b := x₁_eqv
+    have : x₂ ≃ a/b := eqv_trans (eqv_symm ‹x₁ ≃ x₂›) ‹x₁ ≃ a/b›
+    have : AsRatio x₂ := AsRatio.mk a b ‹AP (b ≄ 0)› ‹x₂ ≃ a/b›
     exact this
 
   have fsubst_refl {x : ℚ} {fx : AsRatio x} : fsubst Rel.refl fx ≃ fx :=
@@ -239,7 +239,7 @@ def as_ratio (p : ℚ) : AsRatio p := by
   }
   have on_ratio_subst
       {a₁ b₁ a₂ b₂ : ℤ} [AP (b₁ ≄ 0)] [AP (b₂ ≄ 0)]
-      (ratio_eqv : (a₁:ℚ) / b₁ ≃ a₂ / b₂)
+      (ratio_eqv : (a₁:ℚ)/b₁ ≃ a₂/b₂)
       : fsubst ratio_eqv (on_ratio a₁ b₁) ≃ on_ratio a₂ b₂
       := by
     have : (a₂:ℚ) / b₂ ≃ (a₂:ℚ) / b₂ := Rel.refl

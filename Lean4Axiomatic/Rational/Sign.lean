@@ -19,7 +19,7 @@ with the standard names. This allows the standard names to be used unqualified,
 without a namespace prefix.
 -/
 class Sign.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ] (ℚ : Type)
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ] (ℚ : outParam Type)
     where
   /--
   The [_signum function_](https://en.wikipedia.org/wiki/Sign_function).
@@ -36,16 +36,16 @@ class Sign.Ops
 
 /-- Enables the use of the standard name `sgn` for signum. -/
 instance sgn_ops
-    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ] [Sign.Ops (ℤ := ℤ) ℚ]
-    : Signed.Sgn.Ops (ℤ := ℤ) ℚ
+    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ] [Sign.Ops ℚ]
+    : Signed.Sgn.Ops ℚ
     := {
   sgn := Sign.Ops._sgn
 }
 
 /-- Enables the use of the standard names `Positive` and `Negative`. -/
 instance signed_ops
-    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    [Core (ℤ := ℤ) ℚ] [Sign.Ops (ℤ := ℤ) ℚ]
+    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
+    [Core ℚ] [Sign.Ops ℚ]
     : Signed.Ops ℚ := {
   Positive := Sign.Ops._Positive
   Negative := Sign.Ops._Negative
@@ -54,10 +54,10 @@ instance signed_ops
 
 /-- Properties of rational number signedness. -/
 class Sign.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
-      [Ops (ℤ := ℤ) ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+      [Ops ℚ]
     where
   /-- `sgn` respects rational number equivalence. -/
   sgn_subst {p₁ p₂ : ℚ} : p₁ ≃ p₂ → sgn p₁ ≃ sgn p₂
@@ -66,7 +66,7 @@ class Sign.Props
   sgn_zero_only_for_zero {p : ℚ} : sgn p ≃ 0 → p ≃ 0
 
   /-- Converting integers to rational numbers preserves their sign. -/
-  sgn_from_integer {a : ℤ} : sgn (a : ℚ) ≃ sgn a
+  sgn_from_integer {a : ℤ} : sgn (a:ℚ) ≃ sgn a
 
   /-- The `sgn` function is compatible with multiplication. -/
   sgn_compat_mul {p q : ℚ} : sgn (p * q) ≃ sgn p * sgn q
@@ -89,10 +89,10 @@ attribute [gcongr] sgn_subst
 
 /-- All rational number sign axioms. -/
 class Sign
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
     where
-  toOps : Sign.Ops (ℤ := ℤ) ℚ
+  toOps : Sign.Ops ℚ
   toProps : Sign.Props ℚ
 
 attribute [implicit_reducible, instance] Sign.toOps
@@ -101,8 +101,8 @@ attribute [instance] Sign.toProps
 /-! ## Derived properties -/
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
 
 /--
 Zero's sign is zero, and it's the only rational number with that sign value.

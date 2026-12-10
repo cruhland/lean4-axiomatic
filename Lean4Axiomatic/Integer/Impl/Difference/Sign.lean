@@ -12,6 +12,8 @@ variable {ℕ : Type} [Natural ℕ]
 open Coe (coe)
 open Signed (Negative Positive)
 
+open scoped Lean4Axiomatic.Integer.Impl.Generic
+
 /--
 A `Difference` of natural numbers is zero exactly when the numbers are
 equivalent.
@@ -376,18 +378,18 @@ theorem add_preserves_sign
     s                                 ≃ _ := Rel.refl
   exact this
 
-instance sign_props : Sign.Props (Difference ℕ) := {
+scoped instance sign_props : Sign.Props (Difference ℕ) := {
   positive_iff_sign_pos1 := Generic.positive_iff_sign_pos1
   negative_iff_sign_neg1 := Generic.negative_iff_sign_neg1
   nonzero_iff_nonzero_impl := Generic.nonzero_iff_nonzero_impl
   sign_trichotomy := sign_trichotomy
 }
 
-instance sgn_ops : Sgn.Ops (ℤ := Difference ℕ) (Difference ℕ) := {
+scoped instance sgn_ops : Sgn.Ops (ℤ := Difference ℕ) (Difference ℕ) := {
   sgn := sgn
 }
 
-instance sgn_props : Sgn.Props (Difference ℕ) := {
+scoped instance sgn_props : Sgn.Props (Difference ℕ) := {
   sgn_zero := sgn_zero
   sgn_positive := sgn_positive
   sgn_negative := sgn_negative
@@ -395,7 +397,7 @@ instance sgn_props : Sgn.Props (Difference ℕ) := {
   sgn_trichotomy := sgn_trichotomy
 }
 
-instance sign : Sign (Difference ℕ) := {
+scoped instance sign : Sign (Difference ℕ) := {
   toSignedOps := Generic.signed_ops
   toSignProps := sign_props
   toSgnOps := sgn_ops

@@ -14,7 +14,7 @@ open Signed (Positive)
 variable
   {ℕ : Type} [Natural ℕ]
   {ℤ : Type}
-    [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
+    [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
     [Subtraction ℤ] [Induction.{1} ℤ] [Order ℤ] [Sign ℤ] [Metric ℤ]
     [Natural.Exponentiation ℕ ℤ]
 

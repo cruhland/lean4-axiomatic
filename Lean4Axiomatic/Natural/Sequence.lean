@@ -43,6 +43,7 @@ instance unit_discrete_nat_inst : UnitDiscrete ℕ :=
 A specialized `GetElem` instance for natural-number-indexed sequences starting
 at zero, which requires no validity check (all natural numbers are valid).
 -/
+@[default_instance]
 instance getElem_nat_idx_inst
     {α : Type u} [EqvOp α]
     : GetElem

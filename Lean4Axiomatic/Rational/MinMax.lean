@@ -15,7 +15,7 @@ open Signed (sgn)
 /-! ## Axioms -/
 
 /-- Minimum and maximum functions on rational numbers. -/
-class MinMax.Ops (ℚ : Type) where
+class MinMax.Ops (ℚ : outParam Type) where
   /-- Minimum. -/
   _min : ℚ → ℚ → ℚ
 
@@ -30,9 +30,9 @@ instance ordered_ops_inst {ℚ : Type} [MinMax.Ops ℚ] : Ordered.Ops ℚ := {
 
 /-- Properties of rational number minimum and maximum. -/
 class MinMax.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Order ℚ] [Ops ℚ]
     where
   /-- `min`'s result can only be one of its inputs. -/
@@ -57,9 +57,9 @@ export MinMax.Props (max_cases max_leL max_leR min_cases min_leL min_leR)
 
 /-- All rational number minimum and maximum axioms. -/
 class MinMax
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Order ℚ]
     where
   toOps : MinMax.Ops ℚ
@@ -71,8 +71,8 @@ attribute [instance] MinMax.toProps
 /-! ## Derived properties -/
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
   [Sign ℚ] [Subtraction ℚ] [Order ℚ] [MinMax ℚ]
 
 /--

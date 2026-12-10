@@ -15,7 +15,7 @@ open Signed (Positive)
 /-! ## Axioms -/
 
 /-- Metric operations on integers. -/
-class Metric.Ops (ℤ : Type) where
+class Metric.Ops (ℤ : outParam Type) where
   /-- Absolute value. -/
   _abs : ℤ → ℤ
 
@@ -31,8 +31,8 @@ instance metric_space_inst {ℤ : Type} [Metric.Ops ℤ] : MetricSpace ℤ := {
 /-- Integer metric operation properties. -/
 class Metric.Props
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
       [Ops ℤ]
     where
   /-- Express absolute value in terms of the signum function. -/
@@ -43,8 +43,8 @@ export Metric.Props (abs_sgn)
 /-- All integer metric axioms. -/
 class Metric
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
     where
   toOps : Metric.Ops ℤ
   toProps : Metric.Props ℤ
@@ -57,7 +57,7 @@ attribute [instance] Metric.toProps
 variable
   {ℕ : Type} [Natural ℕ]
   {ℤ : Type}
-    [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+    [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
     [Metric ℤ]
 
 /-- Zero is the only integer with absolute value zero. -/

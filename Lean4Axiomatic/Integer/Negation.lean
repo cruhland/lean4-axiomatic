@@ -20,7 +20,7 @@ All other properties of negation can be derived from these.
 -/
 class Negation
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ]
     where
   /-- Definition of and syntax for negation. -/
   negOp : Neg ℤ
@@ -45,7 +45,7 @@ export Negation (negOp)
 -/
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ]
 variable [Addition ℤ] [Negation ℤ]
 
 open Coe (coe)

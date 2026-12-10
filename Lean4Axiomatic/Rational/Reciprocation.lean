@@ -11,8 +11,9 @@ open Logic (AP)
 
 /-- Operations pertaining to rational number reciprocation. -/
 class Reciprocation.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    -- Use semiOutParam to allow coercion to rationals
+    (ℚ : semiOutParam Type) [Core ℚ]
     where
   /-- Reciprocation of rational numbers. -/
   reciprocal (p : ℚ) [AP (p ≄ 0)] : ℚ
@@ -36,8 +37,8 @@ naturals and take its reciprocal if `exponentIsNegative`. This requires a proof
 that `10 ^ decimalExponent` is never zero.
 -/
 def of_scientific
-    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation.Ops ℚ]
+    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
+    [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation.Ops ℚ]
     (mantissa : Nat) (exponentIsNegative : Bool) (decimalExponent : Nat) : ℚ
     :=
   let naturalMantissa : ℕ := OfNat.ofNat mantissa
@@ -61,8 +62,8 @@ It's given a higher default instance priority than the built-in `Float` type.
 -/
 @[default_instance mid+2]
 instance of_scientific_inst
-    {ℕ ℤ ℚ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation.Ops ℚ]
+    {ℕ ℤ ℚ : outParam Type} [Natural ℕ] [Integer ℤ]
+    [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation.Ops ℚ]
     : OfScientific ℚ
     := {
   ofScientific := of_scientific
@@ -70,8 +71,8 @@ instance of_scientific_inst
 
 /-- Properties of rational number reciprocation. -/
 class Reciprocation.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Ops ℚ]
     where
   /-- Reciprocation respects equivalence over its operand. -/
   recip_subst {p₁ p₂ : ℚ} [AP (p₁ ≄ 0)] [AP (p₂ ≄ 0)] : p₁ ≃ p₂ → p₁⁻¹ ≃ p₂⁻¹
@@ -88,8 +89,8 @@ attribute [gcongr] recip_subst
 
 /-- All rational number reciprocation axioms. -/
 class Reciprocation
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     where
   toOps : Reciprocation.Ops ℚ
   toProps : Reciprocation.Props ℚ
@@ -99,8 +100,9 @@ attribute [instance] Reciprocation.toProps
 
 /-- Operations pertaining to rational number division. -/
 class Division.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    -- Use semiOutParam to allow coercion to rationals
+    (ℚ : semiOutParam Type) [Core ℚ]
     where
   /-- Division of rational numbers. -/
   div (p q : ℚ) [AP (q ≄ 0)] : ℚ
@@ -121,9 +123,9 @@ infixl:70 (priority := high) " / " => div
 
 /-- Properties of rational number division. -/
 class Division.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
       [Ops ℚ]
     where
   /--
@@ -136,9 +138,9 @@ export Division.Props (div_mul_recip)
 
 /-- All rational number division axioms. -/
 class Division
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
     where
   toOps : Division.Ops ℚ
   toProps : Division.Props ℚ
@@ -148,9 +150,9 @@ attribute [instance] Division.toProps
 
 /-! ## Derived properties -/
 
-variable {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
 variable {ℚ : Type}
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Reciprocation ℚ]
 
 section neg_only
 variable [Negation ℚ]

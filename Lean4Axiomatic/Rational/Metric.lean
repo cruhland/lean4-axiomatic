@@ -17,7 +17,7 @@ open Signed (sgn)
 /-! ## Axioms -/
 
 /-- Operations pertaining to metrics on rational numbers. -/
-class Metric.Ops (ℚ : Type) where
+class Metric.Ops (ℚ : outParam Type) where
   /-- Absolute value. -/
   _abs : ℚ → ℚ
 
@@ -52,9 +52,9 @@ notation:50 x:51 "⊣ " y:51 " ⊢" z:51 => Metric.Ops._between x y z
 
 /-- Properties of rational number metrics. -/
 class Metric.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Order ℚ] [Ops ℚ]
     where
   /--
@@ -82,9 +82,9 @@ export Metric.Props (abs_sgn between_order close_dist dist_abs)
 
 /-- All rational number metric axioms. -/
 class Metric
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Order ℚ]
     where
   toOps : Metric.Ops ℚ
@@ -96,8 +96,8 @@ attribute [instance] Metric.toProps
 /-! ## Derived properties -/
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Negation ℚ] [Subtraction ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Negation ℚ] [Subtraction ℚ]
   [Multiplication ℚ] [Sign ℚ] [Order ℚ] [Metric ℚ]
 
 /--

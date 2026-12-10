@@ -14,7 +14,7 @@ namespace Lean4Axiomatic.Rational
 /-! ## Axioms -/
 
 /-- Operations pertaining to rational number multiplication. -/
-class Multiplication.Ops (ℚ : Type) where
+class Multiplication.Ops (ℚ : outParam Type) where
   /-- Multiplication of rational numbers. -/
   mul : ℚ → ℚ → ℚ
 
@@ -27,8 +27,8 @@ instance mul_op_inst {ℚ : Type} [Multiplication.Ops ℚ] : Mul ℚ := {
 
 /-- Properties of rational number multiplication. -/
 class Multiplication.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Ops ℚ]
     where
   /-- Multiplication respects equivalence over its left operand. -/
   mul_substL {p₁ p₂ q : ℚ} : p₁ ≃ p₂ → p₁ * q ≃ p₂ * q
@@ -66,8 +66,8 @@ attribute [gcongr] mul_substL mul_substR
 
 /-- All axioms of multiplication for rational numbers. -/
 class Multiplication
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ]
     where
   toOps : Multiplication.Ops ℚ
   toProps : Multiplication.Props ℚ
@@ -77,8 +77,8 @@ attribute [instance] Multiplication.toProps
 
 /-! ## Derived properties -/
 
-variable {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-variable {ℚ : Type} [Core (ℤ := ℤ) ℚ]
+variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+variable {ℚ : Type} [Core ℚ]
 
 /--
 Holds for the rational numbers that are square roots of unity, i.e. that result

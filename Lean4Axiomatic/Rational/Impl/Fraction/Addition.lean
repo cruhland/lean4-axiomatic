@@ -7,9 +7,10 @@ public import Lean4Axiomatic.Rational.Impl.Fraction.Core
 namespace Lean4Axiomatic.Rational.Impl.Fraction
 
 open Signed (Positive)
+open scoped Lean4Axiomatic.Rational.Impl.Fraction.Naive
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /-! ## Fraction addition -/
 
@@ -29,7 +30,7 @@ def add (p q : Fraction ℤ) : Fraction ℤ :=
       ‹Positive q.denominator›
   from_naive sum ‹Positive sum.denominator›
 
-instance addition_ops : Addition.Ops (Fraction ℤ) := {
+scoped instance addition_ops : Addition.Ops (Fraction ℤ) := {
   add := add
 }
 
@@ -206,7 +207,7 @@ identity elements to carry over.
 theorem add_identR {p : Fraction ℤ} : p + 0 ≃ p :=
   eqv_trans add_comm add_identL
 
-instance addition_props : Addition.Props (Fraction ℤ) := {
+scoped instance addition_props : Addition.Props (Fraction ℤ) := {
   add_substL := add_substL
   add_substR := add_substR
   add_compat_from_integer := add_compat_from_integer
@@ -216,7 +217,7 @@ instance addition_props : Addition.Props (Fraction ℤ) := {
   add_identR := add_identR
 }
 
-instance addition : Addition (Fraction ℤ) := {
+scoped instance addition : Addition (Fraction ℤ) := {
   toOps := addition_ops
   toProps := addition_props
 }

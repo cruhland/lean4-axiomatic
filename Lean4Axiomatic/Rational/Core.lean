@@ -10,7 +10,7 @@ namespace Lean4Axiomatic.Rational
 open Logic (AP)
 
 /-- Operations pertaining to rational number equivalence. -/
-class Equivalence.Ops (ℚ : Type) where
+class Equivalence.Ops (ℚ : outParam Type) where
   /-- Equivalence relation; holds if the inputs have the same numeric value. -/
   eqv : ℚ → ℚ → Prop
 
@@ -24,7 +24,7 @@ instance eqv_tilde_dash_inst
 }
 
 /-- Properties of rational number equivalence. -/
-class Equivalence.Props (ℚ : Type) [Ops ℚ] where
+class Equivalence.Props (ℚ : outParam Type) [Ops ℚ] where
   /-- Equivalence is reflexive. -/
   eqv_refl {p : ℚ} : p ≃ p
 
@@ -37,7 +37,8 @@ class Equivalence.Props (ℚ : Type) [Ops ℚ] where
 export Equivalence.Props (eqv_refl eqv_symm eqv_trans)
 
 /-- All rational number equivalence axioms. -/
-class Equivalence (ℚ : Type) extends Equivalence.Ops ℚ, Equivalence.Props ℚ
+class Equivalence (ℚ : outParam Type)
+  extends Equivalence.Ops ℚ, Equivalence.Props ℚ
 
 /--
 Rational number equivalence is an equivalence relation.
@@ -58,7 +59,7 @@ Operations pertaining to the conversion of rational numbers into and out of
 other types.
 -/
 class Conversion.Ops
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ] (ℚ : Type)
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ] (ℚ : outParam Type)
     where
   /-- Converts an integer into its equivalent rational number value. -/
   from_integer : ℤ → ℚ
@@ -67,24 +68,24 @@ export Conversion.Ops (from_integer)
 
 /-- Enables the use of implicit coercions from integers to rationals. -/
 instance coe_from_integer_inst
-    {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    {ℚ : Type} [Conversion.Ops (ℤ := ℤ) ℚ] : Coe ℤ ℚ
+    {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+    {ℚ : Type} [Conversion.Ops ℚ] : Coe ℤ ℚ
     := {
   coe := from_integer
 }
 
 /-- Natural number literals can be converted into rational numbers. -/
 instance of_nat_inst
-    {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    {ℚ : Type} [Conversion.Ops (ℤ := ℤ) ℚ] {n : Nat} : OfNat ℚ n
+    {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+    {ℚ : Type} [Conversion.Ops ℚ] {n : Nat} : OfNat ℚ n
     := {
   ofNat := ((OfNat.ofNat n : ℤ) : ℚ)
 }
 
 /-- Properties of rational number conversion. -/
 class Conversion.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Equivalence.Ops ℚ] [Ops (ℤ := ℤ) ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Equivalence.Ops ℚ] [Ops ℚ]
     where
   /-- Equivalent integers are converted to equivalent rationals. -/
   from_integer_subst {a₁ a₂ : ℤ} : a₁ ≃ a₂ → (a₁ : ℚ) ≃ (a₂ : ℚ)
@@ -98,10 +99,10 @@ export Conversion.Props (from_integer_inject from_integer_subst)
 
 /-- All rational number conversion axioms. -/
 class Conversion
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Equivalence.Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Equivalence.Ops ℚ]
     where
-  toOps : Conversion.Ops (ℤ := ℤ) ℚ
+  toOps : Conversion.Ops ℚ
   toProps : Conversion.Props ℚ
 
 attribute [implicit_reducible, instance] Conversion.toOps
@@ -109,16 +110,16 @@ attribute [instance] Conversion.toProps
 
 /-- All fundamental rational number axioms. -/
 class Core
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ] (ℚ : Type)
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ] (ℚ : outParam Type)
     where
   toEquivalence : Equivalence ℚ
-  toConversion : Conversion (ℤ := ℤ) ℚ
+  toConversion : Conversion ℚ
 
 attribute [implicit_reducible, instance] Core.toConversion
 attribute [implicit_reducible, instance] Core.toEquivalence
 
-variable {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-variable {ℚ : Type} [Core (ℤ := ℤ) ℚ]
+variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+variable {ℚ : Type} [Core ℚ]
 
 /--
 Allows the integer-to-rational conversion syntax `((·:ℤ):ℚ)` to be used in

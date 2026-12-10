@@ -12,8 +12,8 @@ open Metric (abs)
 open Signed (Positive sgn)
 
 variable
-  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
+  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
   [Reciprocation ℚ] [Division ℚ] [Induction.{1} ℚ]
 
 /-- The greatest integer less than or equivalent to the given value. -/

@@ -10,7 +10,7 @@ namespace Lean4Axiomatic.Integer.Impl.Generic
 open Coe (coe)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core ℤ] [Addition (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ] [Addition ℤ]
 
 /-- Definition of _less than or equal_ that matches the axioms. -/
 def le (a b : ℤ) : Prop := ∃ k : ℕ, b ≃ a + coe k

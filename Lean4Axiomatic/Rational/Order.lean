@@ -14,7 +14,7 @@ open Signed (sgn)
 /-! ## Axioms -/
 
 /-- Operations pertaining to rational number order. -/
-class Order.Ops (ℚ : Type) where
+class Order.Ops (ℚ : outParam Type) where
   /-- Less than or equivalent to. -/
   le : ℚ → ℚ → Prop
 
@@ -35,9 +35,9 @@ instance lt_inst {ℚ : Type} [Order.Ops ℚ] : LT ℚ := {
 
 /-- Properties of rational number order. -/
 class Order.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Ops ℚ]
     where
   /--
@@ -56,9 +56,9 @@ export Order.Props (le_sgn lt_sgn)
 
 /-- All rational number order axioms. -/
 class Order
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type)
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ]
       [Negation ℚ] [Sign ℚ] [Subtraction ℚ]
     where
   toOps : Order.Ops ℚ
@@ -70,8 +70,8 @@ attribute [instance] Order.toProps
 /-! ## Derived properties -/
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ] [Sign ℚ]
   [Subtraction ℚ] [Order ℚ]
 
 /--

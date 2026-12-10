@@ -12,7 +12,7 @@ open Logic (AP)
 /-! ## Axioms -/
 
 /-- Operations pertaining to rational number negation. -/
-class Negation.Ops (ℚ : Type) where
+class Negation.Ops (ℚ : outParam Type) where
   /-- Negation of rational numbers. -/
   neg : ℚ → ℚ
 
@@ -25,8 +25,8 @@ instance neg_op_inst {ℚ : Type} [Negation.Ops ℚ] : Neg ℚ := {
 
 /-- Properties of rational number negation. -/
 class Negation.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Ops ℚ]
     where
   /-- Negation respects equivalence over its operand. -/
   neg_subst {p₁ p₂ : ℚ} : p₁ ≃ p₂ → -p₁ ≃ -p₂
@@ -48,8 +48,8 @@ attribute [gcongr] neg_subst
 
 /-- All rational number negation axioms. -/
 class Negation
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ]
     where
   toOps : Negation.Ops ℚ
   toProps : Negation.Props ℚ
@@ -58,7 +58,7 @@ attribute [implicit_reducible, instance] Negation.toOps
 attribute [instance] Negation.toProps
 
 /-- Operations pertaining to rational number subtraction. -/
-class Subtraction.Ops (ℚ : Type) where
+class Subtraction.Ops (ℚ : outParam Type) where
   /-- Subtraction of rational numbers. -/
   sub : ℚ → ℚ → ℚ
 
@@ -71,8 +71,8 @@ instance sub_op_inst {ℚ : Type} [Subtraction.Ops ℚ] : Sub ℚ := {
 
 /-- Properties of rational number subtraction. -/
 class Subtraction.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Negation ℚ] [Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Negation ℚ] [Ops ℚ]
     where
   /-- Subtraction is equivalent to addition of a negated second argument. -/
   sub_add_neg {p q : ℚ} : p - q ≃ p + (-q)
@@ -81,8 +81,8 @@ export Subtraction.Props (sub_add_neg)
 
 /-- All rational number subtraction axioms. -/
 class Subtraction
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Negation ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Negation ℚ]
     where
   toOps : Subtraction.Ops ℚ
   toProps : Subtraction.Props ℚ
@@ -92,8 +92,8 @@ attribute [instance] Subtraction.toProps
 
 /-! ## Derived properties -/
 
-variable {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-variable {ℚ : Type} [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Negation ℚ]
+variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+variable {ℚ : Type} [Core ℚ] [Addition ℚ] [Negation ℚ]
 
 /--
 Adding or removing a negation from zero leaves it unchanged.

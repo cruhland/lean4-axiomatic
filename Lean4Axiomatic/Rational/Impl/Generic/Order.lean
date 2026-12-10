@@ -10,8 +10,8 @@ namespace Lean4Axiomatic.Rational.Impl.Generic
 open Signed (sgn)
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ]
   [Negation ℚ] [Sign ℚ] [Subtraction ℚ]
 
 /-- Definition of _less than or equivalent to_ that matches the axioms. -/

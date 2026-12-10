@@ -10,7 +10,7 @@ namespace Lean4Axiomatic.Rational
 /-! ## Axioms -/
 
 /-- Floor and ceiling functions on rational numbers. -/
-class FloorCeil.Ops (ℤ : outParam Type) (ℚ : Type) where
+class FloorCeil.Ops (ℤ : outParam Type) (ℚ : outParam Type) where
   /-- The greatest integer less than or equivalent to the given value. -/
   floor : ℚ → ℤ
 
@@ -21,8 +21,8 @@ export FloorCeil.Ops (ceil floor)
 
 /-- Defining properties of floor and ceiling functions on rational numbers. -/
 class FloorCeil.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
     [Sign ℚ] [Subtraction ℚ] [Order ℚ] [Ops ℤ ℚ]
     where
   /-- A rational is no smaller than its floor. -/
@@ -46,12 +46,12 @@ export FloorCeil.Props (ceil_lb ceil_ub floor_lb floor_ub)
 
 /-- All floor and ceiling axioms for rational numbers. -/
 class FloorCeil
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
     (ℚ : outParam Type)
-      [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ][Negation ℚ] [Sign ℚ]
+      [Core ℚ] [Addition ℚ] [Multiplication ℚ][Negation ℚ] [Sign ℚ]
       [Subtraction ℚ] [Order ℚ]
     where
-  toOps : FloorCeil.Ops (ℤ := ℤ) ℚ
+  toOps : FloorCeil.Ops ℤ ℚ
   toProps : FloorCeil.Props ℚ
 
 attribute [implicit_reducible, instance] FloorCeil.toOps
@@ -60,8 +60,8 @@ attribute [instance] FloorCeil.toProps
 /-! ## Derived properties -/
 
 variable
-  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+  {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
   [Sign ℚ] [Subtraction ℚ] [Order ℚ] [FloorCeil ℚ]
 
 /--

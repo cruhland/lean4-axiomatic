@@ -23,7 +23,7 @@ open Signed (Negative Positive)
 /-- Class defining the basic ordering relations on integers. -/
 class Order
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ]
     where
   /-- Definition of and syntax for the _less than or equal to_ relation. -/
   leOp : LE ℤ
@@ -46,7 +46,7 @@ attribute [implicit_reducible, instance] Order.ltOp
 export Order (le_iff_add_nat leOp lt_iff_le_neqv ltOp)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Order ℤ]
+variable {ℤ : Type} [Core ℤ] [Addition ℤ] [Order ℤ]
 
 /-! ## Derived properties -/
 
@@ -330,7 +330,7 @@ instance trans_gt_eqv_gt_inst : Trans (α := ℤ) (· > ·) (· ≃ ·) (· > ·
   trans := trans_gt_eqv_gt
 }
 
-variable [Multiplication (ℕ := ℕ) ℤ] [Negation ℤ] [Subtraction ℤ] [Sign ℤ]
+variable [Multiplication ℤ] [Negation ℤ] [Subtraction ℤ] [Sign ℤ]
 
 /--
 Equivalence between the _greater than_ relation on integers and their

@@ -15,7 +15,7 @@ namespace Lean4Axiomatic.Integer.Impl.Difference
 
 variable {ℕ : Type} [Natural ℕ] [Natural.Induction.{1} ℕ]
 
-instance integer : Integer (ℕ := ℕ) (Difference ℕ) :=
+scoped instance integer : Integer (Difference ℕ) :=
   let exponentiation := Natural.Impl.Generic.exponentiation
   let induction₁ := induction
   let order := Generic.order

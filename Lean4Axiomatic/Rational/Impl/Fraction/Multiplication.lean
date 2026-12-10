@@ -10,7 +10,7 @@ open Logic (AP)
 open Signed (Positive)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /-! ## Fraction multiplication -/
 
@@ -18,7 +18,7 @@ variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
 def mul : Fraction ℤ → Fraction ℤ → Fraction ℤ
 | p//q, r//s => (p * r)//(q * s)
 
-instance multiplication_ops : Multiplication.Ops (Fraction ℤ) := {
+scoped instance multiplication_ops : Multiplication.Ops (Fraction ℤ) := {
   mul := mul
 }
 
@@ -280,7 +280,7 @@ theorem mul_distribR {p q r : Fraction ℤ} : (q + r) * p ≃ q * p + r * p := c
   _ ≃ p * q + p * r := mul_distribL
   _ ≃ q * p + r * p := by srw [mul_comm, mul_comm]
 
-instance multiplication_props : Multiplication.Props (Fraction ℤ) := {
+scoped instance multiplication_props : Multiplication.Props (Fraction ℤ) := {
   mul_substL := mul_substL
   mul_substR := mul_substR
   mul_compat_from_integer := mul_compat_from_integer
@@ -292,7 +292,7 @@ instance multiplication_props : Multiplication.Props (Fraction ℤ) := {
   mul_distribR := mul_distribR
 }
 
-instance multiplication : Multiplication (Fraction ℤ) := {
+scoped instance multiplication : Multiplication (Fraction ℤ) := {
   toOps := multiplication_ops
   toProps := multiplication_props
 }

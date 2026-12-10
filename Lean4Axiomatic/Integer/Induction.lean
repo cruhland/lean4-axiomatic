@@ -55,7 +55,7 @@ Once you have an instance, you can then call an induction function in  the
 -/
 class Induction.Context
     {ℕ : outParam Type} [Natural ℕ]
-    {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+    {ℤ : Type} [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
     (motive : ℤ → Sort u) [IndexedFamily motive]
     where
   /--
@@ -88,7 +88,7 @@ class Induction.Context
 @[univ_out_params]
 class Induction.Ops
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
     where
   /--
   Induction principle for integers: if a property holds for all differences of
@@ -126,7 +126,7 @@ See `Integer.Induction.Ops.ind_diff` for intuition.
 -/
 def Induction.Context.ind_diff
     {ℕ : Type} [Natural ℕ]
-    {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+    {ℤ : Type} [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
     [Ops ℤ] {motive : ℤ → Sort u} [IndexedFamily motive]
     : (ctx : Context motive) → (a : ℤ) → motive a
     :=
@@ -135,7 +135,7 @@ def Induction.Context.ind_diff
 /-- Properties of integer eliminators. -/
 class Induction.Props
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
     [Ops ℤ]
     where
   /--
@@ -169,7 +169,7 @@ class Induction.Props
 /-- All integer induction/eliminator axioms. -/
 class Induction.{u}
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
     where
   toOps : Induction.Ops.{u} ℤ
   toProps : Induction.Props ℤ
@@ -181,7 +181,7 @@ attribute [instance] Induction.toProps
 
 variable
   {ℕ : Type} [Natural ℕ]
-  {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
+  {ℤ : Type} [Core ℤ] [Addition ℤ] [Negation ℤ] [Subtraction ℤ]
 
 /--
 Convenience constructor of integer induction contexts for `ℤ → Prop` motives.

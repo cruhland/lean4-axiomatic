@@ -12,8 +12,8 @@ open Lean4Axiomatic.Metric (abs dist)
 open Lean4Axiomatic.Signed (sgn)
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Negation ℚ] [Subtraction ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Negation ℚ] [Subtraction ℚ]
   [Multiplication ℚ] [Reciprocation ℚ] [Division ℚ]
   [Sign ℚ] [Order ℚ] [Metric ℚ]
 

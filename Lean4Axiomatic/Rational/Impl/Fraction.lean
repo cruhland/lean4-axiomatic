@@ -17,9 +17,9 @@ namespace Lean4Axiomatic.Rational.Impl.Fraction
 
 variable
   {ℕ : Type} [Natural ℕ] [Natural.Induction.{1} ℕ]
-  {ℤ : Type} [Integer (ℕ := ℕ) ℤ] [Integer.Induction.{1} ℤ]
+  {ℤ : Type} [Integer ℤ] [Integer.Induction.{1} ℤ]
 
-instance rational : Rational (ℤ := ℤ) (Fraction ℤ) :=
+scoped instance rational : Rational (Fraction ℤ) :=
   let induction₁ := induction.{1}
   let order := Generic.order
   let natural_exponentiation := Natural.Impl.Generic.exponentiation

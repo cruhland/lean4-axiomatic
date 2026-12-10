@@ -12,7 +12,7 @@ open Lean4Axiomatic.Metric (abs dist)
 variable
   {ℕ : Type} [Natural ℕ]
   {ℤ : Type}
-    [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+    [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
     [Subtraction ℤ]
 
 /-- Definition of absolute value that matches the axioms. -/

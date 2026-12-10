@@ -383,7 +383,7 @@ local instance compare_inst : Compare Nat := {
   compare_gt := compare_gt
 }
 
-instance : Natural Nat := {
+scoped instance : Natural Nat := {
   toCore := core
   toInduction₀ := induction
   toInduction₁ := induction

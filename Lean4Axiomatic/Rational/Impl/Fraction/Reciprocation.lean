@@ -10,7 +10,7 @@ open Logic (AP)
 open Signed (Positive sgn)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /-! ## Reciprocation and division on fractions -/
 
@@ -28,7 +28,7 @@ def reciprocal (p : Fraction ℤ) [AP (p ≄ 0)] : Fraction ℤ := by
   have : AP (Positive (a * sgn a)) := Integer.positive_mul_sgn_self_inst
   exact (b * sgn a)//(a * sgn a)
 
-instance reciprocation_ops : Reciprocation.Ops (Fraction ℤ) := {
+scoped instance reciprocation_ops : Reciprocation.Ops (Fraction ℤ) := {
   reciprocal := reciprocal
 }
 
@@ -106,13 +106,13 @@ and the reciprocal being the left multiplicative inverse.
 theorem mul_inverseR {p : Fraction ℤ} [AP (p ≄ 0)] : p * p⁻¹ ≃ 1 :=
   eqv_trans mul_comm mul_inverseL
 
-instance reciprocation_props : Reciprocation.Props (Fraction ℤ) := {
+scoped instance reciprocation_props : Reciprocation.Props (Fraction ℤ) := {
   recip_subst := recip_subst
   mul_inverseL := mul_inverseL
   mul_inverseR := mul_inverseR
 }
 
-instance reciprocation : Reciprocation (Fraction ℤ) := {
+scoped instance reciprocation : Reciprocation (Fraction ℤ) := {
   toOps := reciprocation_ops
   toProps := reciprocation_props
 }
@@ -136,7 +136,7 @@ theorem nonzero_from_positive_numer
 This instance exists to allow a clean syntax for the reciprocal in
 `recip_positive`.
 -/
-instance nonzero_from_positive_numer_inst
+scoped instance nonzero_from_positive_numer_inst
     {a b : ℤ} [AP (Positive a)] [AP (Positive b)] : AP (a//b ≄ 0)
     :=
   AP.mk nonzero_from_positive_numer
@@ -172,15 +172,15 @@ division, e.g. `2 / 3` is the same as `2 * (1 / 3)`.
 -/
 def div (p q : Fraction ℤ) [AP (q ≄ 0)] : Fraction ℤ := p * q⁻¹
 
-instance division_ops : Division.Ops (Fraction ℤ) := {
+scoped instance division_ops : Division.Ops (Fraction ℤ) := {
   div := div
 }
 
-instance division_props : Division.Props (Fraction ℤ) := {
+scoped instance division_props : Division.Props (Fraction ℤ) := {
   div_mul_recip := eqv_refl
 }
 
-instance division : Division (Fraction ℤ) := {
+scoped instance division : Division (Fraction ℤ) := {
   toOps := division_ops
   toProps := division_props
 }

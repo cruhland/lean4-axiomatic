@@ -20,7 +20,7 @@ open Signed (Positive)
 /-! ## Derived properties for exponentiation to a natural number -/
 
 variable
-  {ℕ ℤ : Type} [Natural ℕ] [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ]
+  {ℕ ℤ : Type} [Natural ℕ] [Core ℤ] [Addition ℤ] [Multiplication ℤ]
   [Natural.Exponentiation ℕ ℤ]
 
 /--

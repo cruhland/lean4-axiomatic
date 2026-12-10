@@ -19,7 +19,7 @@ Definitions pertaining to equivalence of integer values.
 **Named parameters**
 - `ℤ`: The integers.
 -/
-class Equivalence (ℤ : Type) where
+class Equivalence (ℤ : outParam Type) where
   /--
   The standard equivalence relation on integers, expressed with the syntax
   `a ≃ b`.
@@ -42,7 +42,7 @@ Definitions pertaining to conversion of other types into or out of integers.
 - All other class parameters provide the subset of integer properties necessary
   to define the fields of this class.
 -/
-class Conversion {ℕ : Type} [Natural ℕ] (ℤ : Type) [Equivalence ℤ] where
+class Conversion {ℕ : Type} [Natural ℕ] (ℤ : outParam Type) [Equivalence ℤ] where
   /-- Every natural number has an integer representation. -/
   from_natural : Coe ℕ ℤ
 
@@ -59,7 +59,7 @@ attribute [implicit_reducible, instance] Conversion.from_natural
 attribute [instance] Conversion.from_natural_injective
 
 instance from_natural_substitutive
-    {ℕ ℤ : Type} [Natural ℕ] [Equivalence ℤ] [Conversion (ℕ := ℕ) ℤ]
+    {ℕ ℤ : Type} [Natural ℕ] [Equivalence ℤ] [Conversion ℤ]
     : AA.Substitutive₁ (α := ℕ) (β := ℤ) coe (· ≃ ·) (· ≃ ·)
     := {
   subst₁ := from_natural_subst
@@ -76,13 +76,13 @@ dependencies needed by other integer classes.
 **Class parameters**
 - `Natural ℕ`: Evidence that `ℕ` implements the natural numbers.
 -/
-class Core {ℕ : outParam Type} [Natural ℕ] (ℤ : Type)
-  extends Equivalence ℤ, Conversion (ℕ := ℕ) ℤ
+class Core {ℕ : outParam Type} [Natural ℕ] (ℤ : outParam Type)
+  extends Equivalence ℤ, Conversion ℤ
 
 /-! ## Derived properties -/
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ]
 
 /--
 Provides a single definition of integer literals, for convenience.

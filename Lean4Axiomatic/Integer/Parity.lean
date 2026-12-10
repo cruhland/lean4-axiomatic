@@ -28,8 +28,8 @@ export Parity.Ops (Even Odd half_floored)
 /-- Defining properties of integer parity. -/
 class Parity.Props
     {ℕ : Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
       [Sign ℤ] [Metric ℤ] [Division ℤ] [Ops ℤ]
     where
   /-- Even integers have remainder zero when divided by two. -/
@@ -48,8 +48,8 @@ export Parity.Props (even_rem half_floored_eqv odd_rem)
 /-- All integer parity axioms. -/
 class Parity
     {ℕ : Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
       [Sign ℤ] [Metric ℤ] [Division ℤ] where
   toOps : Parity.Ops ℤ
   toProps : Parity.Props ℤ
@@ -62,7 +62,7 @@ attribute [instance] Parity.toProps
 variable
   {ℕ : Type} [Natural ℕ]
   {ℤ : Type}
-    [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
+    [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
     [Sign ℤ] [Metric ℤ] [Division ℤ] [Parity ℤ]
 
 /-- Even integers can be written in the form `2 * b`. -/

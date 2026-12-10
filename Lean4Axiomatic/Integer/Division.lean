@@ -21,7 +21,7 @@ requirements.
 structure BaseDivision
     {ℕ : Type} [Natural ℕ]
     {ℤ : Type}
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
       [Metric ℤ] [Order ℤ]
     (a b : ℤ)
     where
@@ -56,7 +56,7 @@ parameter by the second.
 structure EuclideanDivision
     {ℕ : Type} [Natural ℕ]
     {ℤ : Type}
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
       [Metric ℤ] [Order ℤ]
     (a b : ℤ) extends BaseDivision a b
     where
@@ -70,7 +70,7 @@ parameter by the second.
 structure FlooredDivision
     {ℕ : Type} [Natural ℕ]
     {ℤ : Type}
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ] [Sign ℤ]
       [Metric ℤ] [Order ℤ]
     (a b : ℤ) extends BaseDivision a b
     where
@@ -80,8 +80,8 @@ structure FlooredDivision
 /-- All integer division axioms. -/
 class Division
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
       [Sign ℤ] [Metric ℤ]
     where
   /-- Computes the Euclidean division of the first argument by the second. -/
@@ -97,7 +97,7 @@ export Division (div_euclidean div_floored)
 variable
   {ℕ : Type} [Natural ℕ]
   {ℤ : Type}
-    [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
+    [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Order ℤ] [Negation ℤ]
     [Subtraction ℤ] [Sign ℤ] [Metric ℤ] [Natural.Exponentiation ℕ ℤ]
 
 /-- Every `BaseDivision`'s divisor must be nonzero. -/

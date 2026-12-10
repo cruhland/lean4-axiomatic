@@ -31,10 +31,9 @@ open scoped Lean4Axiomatic.Relation.Equivalence.Impl.Subtype
 section pow_nat
 
 variable
-  {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+  {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
   {ℚ : Type}
-    [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
-    [Natural.Exponentiation ℕ ℚ]
+    [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Natural.Exponentiation ℕ ℚ]
 
 /--
 Casting an integer to a rational number is left-semicompatible with natural
@@ -213,7 +212,7 @@ data from the hypothesis that a rational number squares to two. The proof
 demonstrates that this structure can't be inhabited.
 -/
 structure Sqrt2Ratio
-    {ℕ : Type} [Natural ℕ] (ℤ : Type) [Integer (ℕ := ℕ) ℤ]
+    {ℕ : Type} [Natural ℕ] (ℤ : outParam Type) [Integer ℤ]
     where
   /-- The ratio's numerator. -/
   numer : ℤ
@@ -294,7 +293,7 @@ theorem numer_gt_denom {r : Sqrt2Ratio ℤ} : r.numer > r.denom := by
     have : b ≥ 0 := Integer.ge_split.mpr (.inl ‹b > 0›)
     have : (2:ℕ) ≥ 1 := Natural.le_split.mpr (Or.inl Natural.two_gt_one)
     have : sgn (a^2 - b^2) ≃ sgn (a - b) :=
-      Integer.sgn_diff_pow_pos ‹a ≥ 0› ‹b ≥ 0› ‹2 ≥ 1›
+      Integer.sgn_diff_pow_pos ‹a ≥ 0› ‹b ≥ 0› ‹(2:ℕ) ≥ 1›
 
     show sgn (a - b) ≃ 1 from calc
       _ = sgn (a - b)           := rfl
@@ -514,9 +513,9 @@ theorem sqrt2_irrational {p : ℚ} : p^2 ≄ 2 := by
       show a^2 ≃ 2 * b^2 from from_integer_inject ‹((a^2:ℤ):ℚ) ≃ ((2*b^2:ℤ):ℚ)›
     show Sqrt2Ratio ℤ from Sqrt2Ratio.mk a b ‹a > 0› ‹b > 0› ‹a^2 ≃ 2 * b^2›
 
-  let ratios : Sequence 0 (Sqrt2Ratio ℤ) :=
+  let ratios : Sequence (0:ℕ) (Sqrt2Ratio ℤ) :=
     Natural.iterate ℕ init Sqrt2Ratio.smaller
-  let numerators : Sequence 0 ℤ := ratios.map (·.numer)
+  let numerators : Sequence (0:ℕ) ℤ := ratios.map (·.numer)
 
   have : InfiniteDescent numerators :=
     have chain {x : ℕ} : 0 ≤ x → ratios[x].numer > ratios[step x].numer :=
@@ -1011,7 +1010,7 @@ end pow_nat
 /-- Operations for raising rational numbers to integer powers. -/
 class Exponentiation.Ops
     {ℕ : outParam Type} (ℚ ℤ : Type)
-    [Natural ℕ] [Integer (ℕ := ℕ) ℤ] [Core (ℤ := ℤ) ℚ]
+    [Natural ℕ] [Integer ℤ] [Core ℚ]
     where
   /-- Exponentiation to an integer power. -/
   _pow (p : ℚ) [AP (p ≄ 0)] (a : ℤ) : ℚ
@@ -1021,8 +1020,8 @@ infixr:80 " ^ " => Exponentiation.Ops._pow
 
 /-- Properties of exponentiation to an integer. -/
 class Exponentiation.Props
-    {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ] [Natural.Exponentiation ℕ ℚ]
     [Negation ℚ] [Sign ℚ] [Ops ℚ ℤ]
     where
@@ -1054,8 +1053,8 @@ attribute [gcongr] pow_substR
 
 /-- All integer exponentiation axioms. -/
 class Exponentiation
-    {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+    {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Addition ℚ] [Multiplication ℚ]
     [Reciprocation ℚ] [Division ℚ] [Natural.Exponentiation ℕ ℚ]
     [Negation ℚ] [Sign ℚ]
     where
@@ -1068,9 +1067,9 @@ attribute [instance] Exponentiation.toProps
 /-! ## Derived properties for exponentiation to an integer -/
 
 variable
-  {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+  {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
   {ℚ : Type}
-    [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+    [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
     [Reciprocation ℚ] [Division ℚ] [Sign ℚ]
     [Natural.Exponentiation ℕ ℚ] [Exponentiation ℚ]
 

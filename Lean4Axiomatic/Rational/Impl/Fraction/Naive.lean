@@ -42,7 +42,7 @@ def NaiveFraction.to_prod {α : Type} : NaiveFraction α → α × α
 | a//b => (a, b)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /--
 An attempted equivalence relation on naive fractions of integers.
@@ -63,7 +63,7 @@ def eqv : NaiveFraction ℤ → NaiveFraction ℤ → Prop
 | p//q, r//s => p * s ≃ r * q
 
 /-- Provide the `· ≃ ·` operator for equivalence of naive fractions. -/
-instance tildeDash : Operators.TildeDash (NaiveFraction ℤ) := {
+scoped instance tildeDash : Operators.TildeDash (NaiveFraction ℤ) := {
   tildeDash := eqv
 }
 
@@ -331,7 +331,7 @@ def add : NaiveFraction ℤ → NaiveFraction ℤ → NaiveFraction ℤ
 | a//b, c//d => (a * d + b * c)//(b * d)
 
 /-- Provide the `· + ·` operator for addition of naive fractions. -/
-instance addOp : Add (NaiveFraction ℤ) := {
+scoped instance addOp : Add (NaiveFraction ℤ) := {
   add := add
 }
 

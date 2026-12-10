@@ -22,7 +22,7 @@ All other properties of addition can be derived from these.
 - `Core ℤ`: Required to express most properties of addition.
 -/
 class Addition
-    {ℕ : outParam Type} [Natural ℕ] (ℤ : Type) [Core (ℕ := ℕ) ℤ]
+    {ℕ : outParam Type} [Natural ℕ] (ℤ : outParam Type) [Core ℤ]
     where
   /-- Definition of and syntax for addition. -/
   addOp : Add ℤ
@@ -61,7 +61,7 @@ export Addition (addOp)
 /-! ## Derived properties -/
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core ℤ] [Addition (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ] [Addition ℤ]
 
 /--
 Non-typeclass version of `add_substitutive.substitutiveL`.

@@ -83,7 +83,7 @@ def from_naive
   exact pn//pd
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /--
 Equivalence relation on formal fractions of integers.
@@ -92,7 +92,7 @@ See `Naive.eqv` for more explanation.
 -/
 def eqv (p q : Fraction ℤ) : Prop := Naive.eqv p.naive q.naive
 
-instance equivalence_ops : Equivalence.Ops (Fraction ℤ) := {
+scoped instance equivalence_ops : Equivalence.Ops (Fraction ℤ) := {
   eqv := eqv
 }
 
@@ -113,13 +113,13 @@ theorem eqv_trans {p q r : Fraction ℤ} : p ≃ q → q ≃ r → p ≃ r :=
   Naive.eqv_trans_nonzero_denom
     (p := p.naive) (q := q.naive) (r := r.naive) ‹qd ≄ 0›
 
-instance equivalence_props : Equivalence.Props (Fraction ℤ) := {
+scoped instance equivalence_props : Equivalence.Props (Fraction ℤ) := {
   eqv_refl := eqv_refl
   eqv_symm := eqv_symm
   eqv_trans := eqv_trans
 }
 
-instance equivalence : Equivalence (Fraction ℤ) := {}
+scoped instance equivalence : Equivalence (Fraction ℤ) := {}
 
 /--
 Replacing the numerator of a fraction with an equivalent value gives an
@@ -167,7 +167,7 @@ Every integer can be represented as a fraction.
 -/
 def from_integer : ℤ → Fraction ℤ := (·//1)
 
-instance conversion_ops : Conversion.Ops (ℤ := ℤ) (Fraction ℤ) := {
+scoped instance conversion_ops : Conversion.Ops (Fraction ℤ) := {
   from_integer := from_integer
 }
 
@@ -211,17 +211,17 @@ theorem from_integer_inject
   have : a₁ ≃ a₂ := AA.cancelRC (C := (· ≄ 0)) Integer.one_neqv_zero this
   exact this
 
-instance conversion_props : Conversion.Props (Fraction ℤ) := {
+scoped instance conversion_props : Conversion.Props (Fraction ℤ) := {
   from_integer_subst := from_integer_subst
   from_integer_inject := from_integer_inject
 }
 
-instance conversion : Conversion (ℤ := ℤ) (Fraction ℤ) := {
+scoped instance conversion : Conversion (Fraction ℤ) := {
   toOps := conversion_ops
   toProps := conversion_props
 }
 
-instance core : Core (ℤ := ℤ) (Fraction ℤ) := {
+scoped instance core : Core (Fraction ℤ) := {
   toEquivalence := equivalence
   toConversion := conversion
 }

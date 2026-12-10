@@ -10,7 +10,7 @@ open Logic (AP)
 open Signed (Negative Positive sgn)
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Integer (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Integer ℤ]
 
 /-! ## Fraction signedness -/
 
@@ -38,7 +38,7 @@ The easiest definition is to delegate to the signum function.
 -/
 def _Negative (p : Fraction ℤ) : Prop := _sgn p ≃ -1
 
-instance sign_ops : Sign.Ops (ℤ := ℤ) (Fraction ℤ) := {
+scoped instance sign_ops : Sign.Ops (Fraction ℤ) := {
   _sgn := _sgn
   _Positive := _Positive
   _Negative := _Negative
@@ -182,7 +182,7 @@ Integer fractions are negative iff their sign is `-1`.
 theorem sgn_negative {p : Fraction ℤ} : Negative p ↔ sgn p ≃ -1 :=
   Iff.intro id id
 
-instance sign_props : Sign.Props (Fraction ℤ) := {
+scoped instance sign_props : Sign.Props (Fraction ℤ) := {
   sgn_subst := sgn_subst
   sgn_zero_only_for_zero := sgn_zero_only_for_zero
   sgn_from_integer := sgn_from_integer
@@ -192,7 +192,7 @@ instance sign_props : Sign.Props (Fraction ℤ) := {
   sgn_negative := sgn_negative
 }
 
-instance sign : Sign (Fraction ℤ) := {
+scoped instance sign : Sign (Fraction ℤ) := {
   toOps := sign_ops
   toProps := sign_props
 }

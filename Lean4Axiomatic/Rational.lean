@@ -20,9 +20,9 @@ rational numbers must have. They are broken out into subclasses to keep them
 better organized.
 -/
 class Rational
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ] (ℚ : Type)
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ] (ℚ : outParam Type)
     where
-  toCore : Rational.Core (ℤ := ℤ) ℚ
+  toCore : Rational.Core ℚ
   toAddition : Rational.Addition ℚ
   toMultiplication : Rational.Multiplication ℚ
   toNaturalExponentiation : Natural.Exponentiation ℕ ℚ

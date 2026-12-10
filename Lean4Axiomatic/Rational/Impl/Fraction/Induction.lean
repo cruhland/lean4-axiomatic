@@ -15,7 +15,7 @@ open Lean4Axiomatic.Function (
 open Lean4Axiomatic.Logic (AP)
 open Lean4Axiomatic.Signed (Positive sgn)
 
-variable {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
 
 /--
 Converting two integers to fractions and then dividing them is equivalent to

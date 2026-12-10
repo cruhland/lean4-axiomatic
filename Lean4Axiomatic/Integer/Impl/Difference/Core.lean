@@ -64,7 +64,7 @@ def eqv : Difference ℕ → Difference ℕ → Prop
 | a——b, c——d => a + d ≃ c + b
 
 -- This is an instance so the operator can be used in the rest of the file
-instance tildeDash : Operators.TildeDash (Difference ℕ) := {
+scoped instance tildeDash : Operators.TildeDash (Difference ℕ) := {
   tildeDash := eqv
 }
 
@@ -115,7 +115,7 @@ theorem trans {a b c : Difference ℕ} : a ≃ b → b ≃ c → a ≃ c := by
     (c₁ + a₂) + (b₂ + b₁) ≃ _ := Rel.refl
   exact AA.cancelR ‹(a₁ + c₂) + (b₂ + b₁) ≃ (c₁ + a₂) + (b₂ + b₁)›
 
-instance eqvOp : Relation.Equivalence.EqvOp (Difference ℕ) := {
+scoped instance eqvOp : Relation.Equivalence.EqvOp (Difference ℕ) := {
   toTildeDash := tildeDash
   refl := refl
   symm := symm
@@ -144,13 +144,13 @@ theorem from_prod_subst {p q : ℕ × ℕ} : p ≃ q → from_prod p ≃ from_pr
     k + j ≃ _ := by srw [←‹m ≃ j›]
     k + m ≃ _ := Rel.refl
 
-instance from_prod_substitutive
+scoped instance from_prod_substitutive
     : AA.Substitutive₁ (α := ℕ × ℕ) from_prod (· ≃ ·) (· ≃ ·)
     := {
   subst₁ := from_prod_subst
 }
 
-instance equivalence : Equivalence (Difference ℕ) := {
+scoped instance equivalence : Equivalence (Difference ℕ) := {
   eqvOp := eqvOp
 }
 
@@ -196,7 +196,7 @@ Every natural number can be represented as a difference.
 **Definition intuition**: Taking nothing away from a natural number preserves
 its value.
 -/
-instance from_natural : Coe ℕ (Difference ℕ) := {
+scoped instance from_natural : Coe ℕ (Difference ℕ) := {
   coe := (·——0)
 }
 
@@ -243,19 +243,19 @@ theorem from_ℕ_inject {n₁ n₂ : ℕ} : (↑n₁ : Difference ℕ) ≃ ↑n�
     n₂ + 0 ≃ _ := Natural.add_zero
     n₂     ≃ _ := Rel.refl
 
-instance from_natural_injective
+scoped instance from_natural_injective
     : AA.Injective (α := ℕ) (β := Difference ℕ) (↑·) (· ≃ ·) (· ≃ ·)
     := {
   inject := from_ℕ_inject
 }
 
-instance conversion : Conversion (ℕ := ℕ) (Difference ℕ) := {
+scoped instance conversion : Conversion (Difference ℕ) := {
   from_natural := from_natural
   from_natural_injective := from_natural_injective
   from_natural_subst := from_ℕ_subst
 }
 
-instance core : Core (ℕ := ℕ) (Difference ℕ) := Core.mk
+scoped instance core : Core (Difference ℕ) := Core.mk
 
 end Difference
 

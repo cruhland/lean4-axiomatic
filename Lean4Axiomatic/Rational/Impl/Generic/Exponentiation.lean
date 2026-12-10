@@ -11,9 +11,9 @@ open Lean4Axiomatic.Logic (AP)
 open Lean4Axiomatic.Relation.Equivalence (EqvOp)
 
 variable
-  {ℕ ℤ : Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
+  {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
   {ℚ : Type}
-    [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
+    [Core ℚ] [Addition ℚ] [Multiplication ℚ] [Negation ℚ]
     [Reciprocation ℚ] [Division ℚ] [Sign ℚ] [Natural.Exponentiation ℕ ℚ]
 
 /--

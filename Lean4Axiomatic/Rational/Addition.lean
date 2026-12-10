@@ -10,7 +10,7 @@ namespace Lean4Axiomatic.Rational
 /-! ## Axioms -/
 
 /-- Operations pertaining to rational number addition. -/
-class Addition.Ops (ℚ : Type) where
+class Addition.Ops (ℚ : outParam Type) where
   /-- Addition of rational numbers. -/
   add : ℚ → ℚ → ℚ
 
@@ -23,8 +23,8 @@ instance add_op_inst {ℚ : Type} [Addition.Ops ℚ] : Add ℚ := {
 
 /-- Properties of rational number addition. -/
 class Addition.Props
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ] [Ops ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ] [Ops ℚ]
     where
   /-- Addition respects equivalence over its left operand. -/
   add_substL {p₁ p₂ q : ℚ} : p₁ ≃ p₂ → p₁ + q ≃ p₂ + q
@@ -56,8 +56,8 @@ attribute [gcongr] add_substL add_substR
 
 /-- All axioms of addition for rational numbers. -/
 class Addition
-    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-    (ℚ : Type) [Core (ℤ := ℤ) ℚ]
+    {ℕ ℤ : outParam Type} [Natural ℕ] [Integer ℤ]
+    (ℚ : outParam Type) [Core ℚ]
     where
   toOps : Addition.Ops ℚ
   toProps : Addition.Props ℚ
@@ -68,7 +68,7 @@ attribute [instance] Addition.toProps
 /-! ## Derived properties -/
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ] [Core (ℤ := ℤ) ℚ] [Addition ℚ]
+  [Natural ℕ] [Integer ℤ] [Core ℚ] [Addition ℚ]
 
 instance add_assoc_inst : AA.Associative (α := ℚ) (· + ·) := {
   assoc := add_assoc

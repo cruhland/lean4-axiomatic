@@ -11,8 +11,8 @@ open Lean4Axiomatic.Metric (abs dist)
 open Lean4Axiomatic.Signed (sgn)
 
 variable {ℕ ℤ ℚ : Type}
-  [Natural ℕ] [Integer (ℕ := ℕ) ℤ]
-  [Core (ℤ := ℤ) ℚ] [Addition ℚ] [Multiplication ℚ]
+  [Natural ℕ] [Integer ℤ]
+  [Core ℚ] [Addition ℚ] [Multiplication ℚ]
   [Negation ℚ] [Sign ℚ] [Subtraction ℚ] [Order ℚ]
 
 /-- Definition of absolute value that matches the axioms. -/

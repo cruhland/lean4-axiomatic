@@ -18,7 +18,7 @@ of applying both of them.
 def add : Difference ℕ → Difference ℕ → Difference ℕ
 | a——b, c——d => (a + c)——(b + d)
 
-instance addOp : Add (Difference ℕ) := {
+scoped instance addOp : Add (Difference ℕ) := {
   add := add
 }
 
@@ -42,7 +42,9 @@ theorem add_comm {a b : Difference ℕ} : a + b ≃ b + a := by
     _ = k——j + n——m      := rfl
     _ = b + a            := rfl
 
-instance add_commutative : AA.Commutative (α := Difference ℕ) (· + ·) := {
+scoped instance add_commutative
+    : AA.Commutative (α := Difference ℕ) (· + ·)
+    := {
   comm := add_comm
 }
 
@@ -97,7 +99,7 @@ theorem add_substR {a₁ a₂ b : Difference ℕ} : a₁ ≃ a₂ → b + a₁ �
     _ ≃ a₂ + b := by srw [‹a₁ ≃ a₂›]
     _ ≃ b + a₂ := add_comm
 
-instance add_substitutive
+scoped instance add_substitutive
     : AA.Substitutive₂ (α := Difference ℕ) (· + ·) AA.tc (· ≃ ·) (· ≃ ·)
     := {
   substitutiveL := { subst₂ := λ (_ : True) => add_substL }
@@ -154,7 +156,7 @@ theorem add_identityL : AA.IdentityOn Hand.L (α := Difference ℕ) 0 (· + ·) 
   ident := add_identL
 }
 
-instance add_identity : AA.Identity (α := Difference ℕ) 0 (· + ·) := {
+scoped instance add_identity : AA.Identity (α := Difference ℕ) 0 (· + ·) := {
   identityL := add_identityL
   identityR := AA.identityR_from_identityL add_identityL
 }
@@ -184,7 +186,7 @@ theorem add_compatible_from_natural
   compat₂ := add_compat_natural
 }
 
-instance addition : Addition (ℕ := ℕ) (Difference ℕ) := {
+scoped instance addition : Addition (Difference ℕ) := {
   addOp := addOp
   add_substitutive := add_substitutive
   add_commutative := add_commutative

@@ -26,7 +26,7 @@ All other properties of multiplication can be derived from these.
 -/
 class Multiplication
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core (ℕ := ℕ) ℤ] [Addition ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ]
     where
   /-- Definition of and syntax for multiplication. -/
   mulOp : Mul ℤ
@@ -72,7 +72,7 @@ export Multiplication (mulOp)
 /-! ## Derived properties -/
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ]
+variable {ℤ : Type} [Core ℤ] [Addition ℤ] [Multiplication ℤ]
 
 local instance mul_monoid_ops : CA.Monoid.Ops ℤ := {
   binop := (· * ·)

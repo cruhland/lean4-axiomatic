@@ -8,7 +8,7 @@ public import Lean4Axiomatic.Integer.Sign
 namespace Lean4Axiomatic.Integer.Impl.Generic
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ]
 variable [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
 
 open Signed (Negative Positive)
@@ -23,7 +23,7 @@ any integer implementation directly.
 These definitions are in a separate `Ops` class so that subsequent results in
 this file can use the canonical predicate names.
 -/
-instance signed_ops : Signed.Ops ℤ := {
+scoped instance signed_ops : Signed.Ops ℤ := {
   Positive := λ (a : ℤ) => NonzeroWithSign a 1
   Negative := λ (a : ℤ) => NonzeroWithSign a (-1)
   Nonzero := Nonzero

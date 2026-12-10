@@ -30,7 +30,7 @@ red regions is the result of the multiplication.
 def mul : Difference ℕ → Difference ℕ → Difference ℕ
 | a——b, c——d => (a * c + b * d)——(a * d + b * c)
 
-instance mulOp : Mul (Difference ℕ) := {
+scoped instance mulOp : Mul (Difference ℕ) := {
   mul := mul
 }
 
@@ -57,7 +57,7 @@ theorem mul_comm {a b : Difference ℕ} : a * b ≃ b * a := by
     _ = k——j * n——m                      := rfl
     _ = b * a                            := rfl
 
-instance mul_commutative : AA.Commutative (α := Difference ℕ) (· * ·) := {
+scoped instance mul_commutative : AA.Commutative (α := Difference ℕ) (· * ·) := {
   comm := mul_comm
 }
 
@@ -322,7 +322,7 @@ theorem mul_compatible_from_natural
   compat₂ := mul_compat_natural
 }
 
-instance multiplication : Multiplication (ℕ := ℕ) (Difference ℕ) := {
+scoped instance multiplication : Multiplication (Difference ℕ) := {
   mulOp := mulOp
   mul_commutative := mul_commutative
   mul_substitutive := mul_substitutive

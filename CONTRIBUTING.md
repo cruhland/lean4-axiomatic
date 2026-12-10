@@ -7,17 +7,14 @@ all changes will be accepted, so it's best to discuss before doing any work.
 
 When defining a `class` for a set of "axioms", follow these guidelines:
 
-1. All `Type` parameters must be `outParam`: e.g. `{ℤ : outParam Type}`
-1. No instance parameters should be `outParam`
+1. All `Type` parameters must be `outParam` by default: e.g.
+   `{ℤ : outParam Type}`. This makes the (valid for this project) assumption
+   that any code which uses this class will only find one possible `Type` for
+   each parameter.
+1. No instance parameters should be `outParam`.
 1. When referencing prerequisite classes in instance parameters, use the
    most general class available, e.g. `Addition ℚ` not `Addition.Ops ℚ`.
-1. When Lean is unable to resolve metavariables in the class parameters on its
-   own and needs hints, provide them at the leftmost possible parameter. For
-   example, here are some parameters for a rational number class:
-   `(ℚ : Type) [Core ℚ] [Addition ℚ]`. Rationals depend on integers, so Lean
-   will usually complain that it can't resolve the metavariable for integers.
-   And the error will often show up on the last parameter, `[Addition ℚ]` in
-   this case. It could be resolved by updating that to `[Addition (ℤ := ℤ) ℚ]`,
-   but to maintain consistency in the code and reduce confusion, it's best to
-   put the named argument at the earliest possible place, which would be
-   `[Core (ℤ := ℤ) ℚ]`.
+1. In some cases, the main `Type` parameter for the class may prevent some type
+   errors by being a `semiOutParam` instead; this seems to happen for `Ops`
+   classes where coercions can't be applied to uses of the operator when
+   `outParam` is used.

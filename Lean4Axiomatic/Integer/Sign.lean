@@ -22,7 +22,7 @@ open Signed (Negative Positive)
 section prelim
 
 variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core (ℕ := ℕ) ℤ]
+variable {ℤ : Type} [Core ℤ]
 variable [Addition ℤ] [Multiplication ℤ]
 
 /--
@@ -430,7 +430,7 @@ trivially from reflexivity of equivalence.
 -/
 @[gcongr]
 theorem ord_sgn_subst
-    {o₁ o₂ : Ordering} : o₁ = o₂ → ord_sgn o₁ ≃ ord_sgn (ℤ := ℤ) o₂
+    {o₁ o₂ : Ordering} : o₁ = o₂ → ord_sgn o₁ ≃ ord_sgn o₂
     := by
   intro (_ : o₁ = o₂)
   show ord_sgn o₁ ≃ ord_sgn o₂
@@ -448,7 +448,7 @@ every possible pair of inputs. Show that the results are equivalent only when
 the inputs are equal.
 -/
 theorem ord_sgn_inject
-    : {o₁ o₂ : Ordering} → ord_sgn o₁ ≃ ord_sgn (ℤ := ℤ) o₂ → o₁ = o₂
+    : {o₁ o₂ : Ordering} → ord_sgn o₁ ≃ ord_sgn o₂ → o₁ = o₂
 | Ordering.lt, Ordering.lt, (_ : -1 ≃ (-1 : ℤ)) =>
   rfl
 | Ordering.lt, Ordering.eq, (_ : -1 ≃ (0 : ℤ)) =>
@@ -477,8 +477,8 @@ end prelim
 /-- Integer signedness properties. -/
 class Sign.Props
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
       [Signed.Ops ℤ]
     where
   /-- An integer is positive iff it has sign `1`. -/
@@ -514,8 +514,8 @@ export Sgn.Ops (sgn)
 /-- Properties of the _signum_ function on integers. -/
 class Sgn.Props
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type)
-      [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Negation ℤ] [Signed.Ops ℤ] [Ops ℤ]
+    (ℤ : outParam Type)
+      [Core ℤ] [Addition ℤ] [Negation ℤ] [Signed.Ops ℤ] [Ops ℤ]
     where
   /-- Zero is the only integer with sign value zero. -/
   sgn_zero {a : ℤ} : sgn a ≃ (0:ℤ) ↔ a ≃ 0
@@ -539,7 +539,7 @@ export Sgn.Props (
 /-- All integer signedness axioms. -/
 class Sign
     {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : Type) [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation (ℕ := ℕ) ℤ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ] [Multiplication ℤ] [Negation ℤ]
     where
   toSignedOps : Signed.Ops ℤ
   toSignProps : Sign.Props ℤ
@@ -557,7 +557,7 @@ attribute [implicit_reducible, instance] Sign.toSgnProps
 
 variable
   {ℕ : Type} [Natural ℕ]
-  {ℤ : Type} [Core (ℕ := ℕ) ℤ] [Addition ℤ] [Multiplication ℤ]
+  {ℤ : Type} [Core ℤ] [Addition ℤ] [Multiplication ℤ]
 
 /-- Evidence that two integers have the same sign. -/
 inductive SameSign (a b : ℤ) : Prop where

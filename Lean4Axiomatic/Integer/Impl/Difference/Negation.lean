@@ -22,7 +22,7 @@ from `b` to `a`.
 def neg : Difference ℕ → Difference ℕ
 | a——b => b——a
 
-instance negOp : Neg (Difference ℕ) := {
+scoped instance negOp : Neg (Difference ℕ) := {
   neg := neg
 }
 
@@ -105,7 +105,7 @@ theorem neg_inverse : AA.Inverse (α := Difference ℕ) (-·) (· + ·) := {
   inverseR := { inverse := neg_invR }
 }
 
-instance negation : Negation (ℕ := ℕ) (Difference ℕ) := {
+scoped instance negation : Negation (Difference ℕ) := {
   negOp := negOp
   neg_substitutive := neg_substitutive
   neg_inverse := neg_inverse
