@@ -21,7 +21,8 @@ class Order.Ops (ℚ : outParam Type) where
   /-- Less than. -/
   lt : ℚ → ℚ → Prop
 
-export Order.Ops (le lt)
+@[reducible] alias le := Order.Ops.le
+@[reducible] alias lt := Order.Ops.lt
 
 /-- Enables the use of the `· ≤ ·` and `· ≥ ·` operators. -/
 instance le_inst {ℚ : Type} [Order.Ops ℚ] : LE ℚ := {
@@ -52,7 +53,8 @@ class Order.Props
   -/
   lt_sgn {p q : ℚ} : p < q ↔ sgn (p - q) ≃ -1
 
-export Order.Props (le_sgn lt_sgn)
+alias le_sgn := Order.Props.le_sgn
+alias lt_sgn := Order.Props.lt_sgn
 
 /-- All rational number order axioms. -/
 class Order

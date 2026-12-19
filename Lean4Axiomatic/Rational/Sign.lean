@@ -80,10 +80,12 @@ class Sign.Props
   /-- A rational number is negative iff its sign is `-1`. -/
   sgn_negative {p : ℚ} : Negative p ↔ sgn p ≃ -1
 
-export Sign.Props (
-  sgn_compat_mul sgn_from_integer sgn_negative sgn_positive sgn_subst
-  sgn_trichotomy
-)
+alias sgn_compat_mul := Sign.Props.sgn_compat_mul
+alias sgn_from_integer := Sign.Props.sgn_from_integer
+alias sgn_negative := Sign.Props.sgn_negative
+alias sgn_positive := Sign.Props.sgn_positive
+alias sgn_subst := Sign.Props.sgn_subst
+alias sgn_trichotomy := Sign.Props.sgn_trichotomy
 
 attribute [gcongr] sgn_subst
 

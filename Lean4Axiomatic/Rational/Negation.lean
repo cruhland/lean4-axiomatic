@@ -16,7 +16,7 @@ class Negation.Ops (ℚ : outParam Type) where
   /-- Negation of rational numbers. -/
   neg : ℚ → ℚ
 
-export Negation.Ops (neg)
+@[reducible] alias neg := Negation.Ops.neg
 
 /-- Enables the use of the `-·` operator for negation. -/
 instance neg_op_inst {ℚ : Type} [Negation.Ops ℚ] : Neg ℚ := {
@@ -40,9 +40,10 @@ class Negation.Props
   /-- The negation of a value is its right additive inverse. -/
   add_inverseR {p : ℚ} : p + -p ≃ 0
 
-export Negation.Props (
-  add_inverseL add_inverseR neg_compat_from_integer neg_subst
-)
+alias add_inverseL := Negation.Props.add_inverseL
+alias add_inverseR := Negation.Props.add_inverseR
+alias neg_compat_from_integer := Negation.Props.neg_compat_from_integer
+alias neg_subst := Negation.Props.neg_subst
 
 attribute [gcongr] neg_subst
 
@@ -62,7 +63,7 @@ class Subtraction.Ops (ℚ : outParam Type) where
   /-- Subtraction of rational numbers. -/
   sub : ℚ → ℚ → ℚ
 
-export Subtraction.Ops (sub)
+@[reducible] alias sub := Subtraction.Ops.sub
 
 /-- Enables the use of the `· - ·` operator for subtraction. -/
 instance sub_op_inst {ℚ : Type} [Subtraction.Ops ℚ] : Sub ℚ := {
@@ -77,7 +78,7 @@ class Subtraction.Props
   /-- Subtraction is equivalent to addition of a negated second argument. -/
   sub_add_neg {p q : ℚ} : p - q ≃ p + (-q)
 
-export Subtraction.Props (sub_add_neg)
+alias sub_add_neg := Subtraction.Props.sub_add_neg
 
 /-- All rational number subtraction axioms. -/
 class Subtraction

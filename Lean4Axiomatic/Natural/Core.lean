@@ -40,7 +40,8 @@ class Constructor.Ops (ℕ : outParam Type) where
   -/
   step : ℕ → ℕ
 
-export Constructor.Ops (zero step)
+export Constructor.Ops (zero)
+alias step := Constructor.Ops.step
 
 /-- Definitions pertaining to equality of natural number values. -/
 class Equality (ℕ : Type) where
@@ -86,7 +87,8 @@ instance. The priority should be higher than the default instance for `Nat`.
 -/
 attribute [default_instance low+1] Literals.literal
 
-export Literals (literal literal_step literal_zero)
+export Literals (literal literal_zero)
+alias literal_step := Literals.literal_step
 
 /-- Properties that the natural number constructors must satisfy. -/
 class Constructor.Props
@@ -109,7 +111,8 @@ class Constructor.Props
 attribute [instance] Constructor.Props.step_injective
 attribute [instance] Constructor.Props.step_substitutive
 
-export Constructor.Props (step_injective step_neqv_zero step_substitutive)
+export Constructor.Props (step_injective step_substitutive)
+alias step_neqv_zero := Constructor.Props.step_neqv_zero
 
 /--
 Packages together the basic properties of natural numbers, to reduce the amount

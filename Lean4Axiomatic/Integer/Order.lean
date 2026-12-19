@@ -43,7 +43,10 @@ class Order
 attribute [implicit_reducible, instance] Order.leOp
 attribute [implicit_reducible, instance] Order.ltOp
 
-export Order (le_iff_add_nat leOp lt_iff_le_neqv ltOp)
+alias leOp := Order.leOp
+alias le_iff_add_nat := Order.le_iff_add_nat
+alias ltOp := Order.ltOp
+alias lt_iff_le_neqv := Order.lt_iff_le_neqv
 
 variable {ℕ : Type} [Natural ℕ]
 variable {ℤ : Type} [Core ℤ] [Addition ℤ] [Order ℤ]

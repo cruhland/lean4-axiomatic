@@ -31,7 +31,8 @@ class Addition (ℕ : Type) [Core ℕ] where
 
 attribute [implicit_reducible, instance] Addition.addOp
 
-export Addition (addOp step_add zero_add)
+export Addition (addOp step_add)
+alias zero_add := Addition.zero_add
 
 /-!
 ## Derived properties

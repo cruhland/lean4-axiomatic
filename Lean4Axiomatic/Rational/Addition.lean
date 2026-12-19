@@ -14,7 +14,7 @@ class Addition.Ops (ℚ : outParam Type) where
   /-- Addition of rational numbers. -/
   add : ℚ → ℚ → ℚ
 
-export Addition.Ops (add)
+@[reducible] alias add := Addition.Ops.add
 
 /-- Enables the use of the `· + ·` operator for addition. -/
 instance add_op_inst {ℚ : Type} [Addition.Ops ℚ] : Add ℚ := {
@@ -47,10 +47,13 @@ class Addition.Props
   /-- Zero is a right additive identity. -/
   add_identR {p : ℚ} : p + 0 ≃ p
 
-export Addition.Props (
-  add_assoc add_comm add_compat_from_integer add_identL add_identR add_substL
-  add_substR
-)
+alias add_assoc := Addition.Props.add_assoc
+alias add_comm := Addition.Props.add_comm
+alias add_compat_from_integer := Addition.Props.add_compat_from_integer
+alias add_identL := Addition.Props.add_identL
+alias add_identR := Addition.Props.add_identR
+alias add_substL := Addition.Props.add_substL
+alias add_substR := Addition.Props.add_substR
 
 attribute [gcongr] add_substL add_substR
 

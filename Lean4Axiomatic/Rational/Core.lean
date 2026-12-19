@@ -14,7 +14,7 @@ class Equivalence.Ops (ℚ : outParam Type) where
   /-- Equivalence relation; holds if the inputs have the same numeric value. -/
   eqv : ℚ → ℚ → Prop
 
-export Equivalence.Ops (eqv)
+@[reducible] alias eqv := Equivalence.Ops.eqv
 
 /-- Enables the use of the `· ≃ ·` operator for equivalence. -/
 instance eqv_tilde_dash_inst
@@ -34,7 +34,9 @@ class Equivalence.Props (ℚ : outParam Type) [Ops ℚ] where
   /-- Equivalence is transitive. -/
   eqv_trans {p q r : ℚ} : p ≃ q → q ≃ r → p ≃ r
 
-export Equivalence.Props (eqv_refl eqv_symm eqv_trans)
+alias eqv_refl := Equivalence.Props.eqv_refl
+alias eqv_symm := Equivalence.Props.eqv_symm
+alias eqv_trans := Equivalence.Props.eqv_trans
 
 /-- All rational number equivalence axioms. -/
 class Equivalence (ℚ : outParam Type)
@@ -64,7 +66,7 @@ class Conversion.Ops
   /-- Converts an integer into its equivalent rational number value. -/
   from_integer : ℤ → ℚ
 
-export Conversion.Ops (from_integer)
+@[reducible] alias from_integer := Conversion.Ops.from_integer
 
 /-- Enables the use of implicit coercions from integers to rationals. -/
 instance coe_from_integer_inst
@@ -95,7 +97,8 @@ class Conversion.Props
 
 attribute [gcongr] Conversion.Props.from_integer_subst
 
-export Conversion.Props (from_integer_inject from_integer_subst)
+alias from_integer_inject := Conversion.Props.from_integer_inject
+alias from_integer_subst := Conversion.Props.from_integer_subst
 
 /-- All rational number conversion axioms. -/
 class Conversion

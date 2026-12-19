@@ -40,7 +40,7 @@ class Positivity
   /-- All values other than zero are positive. -/
   positive_defn {a : α} : Positive a ↔ a ≄ 0
 
-export Positivity (positive_defn)
+alias positive_defn := Positivity.positive_defn
 
 /--
 Class that provides canonical signedness predicates over a type `α`.

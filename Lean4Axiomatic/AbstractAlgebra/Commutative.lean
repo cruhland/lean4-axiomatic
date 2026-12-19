@@ -35,6 +35,6 @@ class Commutative {α : Sort u} {β : Sort v} [EqvOp β] (f : α → α → β) 
   -/
   comm {x y : α} : f x y ≃ f y x
 
-export Commutative (comm)
+alias comm := Commutative.comm
 
 end Lean4Axiomatic.AA

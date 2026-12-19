@@ -1,4 +1,5 @@
 module
+public import Batteries.Tactic.Alias
 public import Lean4Axiomatic.Function.Core
 public import Lean4Axiomatic.Operators
 
@@ -50,7 +51,7 @@ class Reflexive {α : Sort u} (R : α → α → Prop) where
   -/
   refl : {x : α} → R x x
 
-export Reflexive (refl)
+alias refl := Reflexive.refl
 
 attribute [refl] refl
 
@@ -111,7 +112,7 @@ class Symmetric {α : Sort u} (R : α → α → Prop) where
   -/
   symm : {x y : α} → R x y → R y x
 
-export Symmetric (symm)
+alias symm := Symmetric.symm
 
 attribute [symm] symm
 
@@ -213,7 +214,7 @@ class Transitive {α : Sort u} (R : α → α → Prop) where
   -/
   trans : {x y z : α} → R x y → R y z → R x z
 
-export Transitive (trans)
+alias trans := Transitive.trans
 
 /--
 `Transitive` is a special case of the `Trans` class from Lean's Prelude.
@@ -389,8 +390,24 @@ class EqvOp? (α : Sort u)
 end Equivalence
 end Relation
 
+/--
+Dummy type to enable easy aliasing of the `Rel` namespace in other files:
+
+```
+open Lean4Axiomatic (Rel)
+
+#check Rel.refl
+```
+-/
+structure Rel
+
 namespace Rel
-export Relation (refl symm trans trans_failL trans_failR)
+
+export Relation (trans_failL trans_failR)
+alias refl := Relation.refl
+alias symm := Relation.symm
+alias trans := Relation.trans
+
 export Relation.Equivalence (iff_subst_eqv)
 end Rel
 

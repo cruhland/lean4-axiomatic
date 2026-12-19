@@ -18,7 +18,7 @@ class Reciprocation.Ops
   /-- Reciprocation of rational numbers. -/
   reciprocal (p : ℚ) [AP (p ≄ 0)] : ℚ
 
-export Reciprocation.Ops (reciprocal)
+@[reducible] alias reciprocal := Reciprocation.Ops.reciprocal
 
 /-- Enables the use of the `·⁻¹` operator for reciprocation. -/
 postfix:120 "⁻¹" => reciprocal
@@ -83,7 +83,9 @@ class Reciprocation.Props
   /-- The reciprocal of a value is its right multiplicative inverse. -/
   mul_inverseR {p : ℚ} [AP (p ≄ 0)] : p * p⁻¹ ≃ 1
 
-export Reciprocation.Props (mul_inverseL mul_inverseR recip_subst)
+alias mul_inverseL := Reciprocation.Props.mul_inverseL
+alias mul_inverseR := Reciprocation.Props.mul_inverseR
+alias recip_subst := Reciprocation.Props.recip_subst
 
 attribute [gcongr] recip_subst
 
@@ -107,7 +109,7 @@ class Division.Ops
   /-- Division of rational numbers. -/
   div (p q : ℚ) [AP (q ≄ 0)] : ℚ
 
-export Division.Ops (div)
+@[reducible] alias div := Division.Ops.div
 
 /--
 Enables the use of the `· / ·` operator for division.
@@ -134,7 +136,7 @@ class Division.Props
   -/
   div_mul_recip {p q : ℚ} [AP (q ≄ 0)] : p / q ≃ p * q⁻¹
 
-export Division.Props (div_mul_recip)
+alias div_mul_recip := Division.Props.div_mul_recip
 
 /-- All rational number division axioms. -/
 class Division

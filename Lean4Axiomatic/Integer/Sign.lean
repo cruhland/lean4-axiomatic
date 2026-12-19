@@ -509,7 +509,7 @@ class Sgn.Ops {ℤ : outParam Type} (α : Type) where
   -/
   sgn : α → ℤ
 
-export Sgn.Ops (sgn)
+@[reducible] alias sgn := Sgn.Ops.sgn
 
 /-- Properties of the _signum_ function on integers. -/
 class Sgn.Props
@@ -532,9 +532,11 @@ class Sgn.Props
   /-- The `sgn` function evalutes to only three possible values. -/
   sgn_trichotomy (a : ℤ) : AA.OneOfThree₁ (sgn a ≃ 0) (sgn a ≃ 1) (sgn a ≃ -1)
 
-export Sgn.Props (
-  add_preserves_sign sgn_negative sgn_positive sgn_trichotomy sgn_zero
-)
+alias add_preserves_sign := Sgn.Props.add_preserves_sign
+alias sgn_negative := Sgn.Props.sgn_negative
+alias sgn_positive := Sgn.Props.sgn_positive
+alias sgn_trichotomy := Sgn.Props.sgn_trichotomy
+alias sgn_zero := Sgn.Props.sgn_zero
 
 /-- All integer signedness axioms. -/
 class Sign

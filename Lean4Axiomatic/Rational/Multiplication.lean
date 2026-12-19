@@ -18,7 +18,7 @@ class Multiplication.Ops (ℚ : outParam Type) where
   /-- Multiplication of rational numbers. -/
   mul : ℚ → ℚ → ℚ
 
-export Multiplication.Ops (mul)
+@[reducible] alias mul := Multiplication.Ops.mul
 
 /-- Enables the use of the `· * ·` operator for multiplication. -/
 instance mul_op_inst {ℚ : Type} [Multiplication.Ops ℚ] : Mul ℚ := {
@@ -57,10 +57,15 @@ class Multiplication.Props
   /-- Multiplication on the right distributes over addition. -/
   mul_distribR {p q r : ℚ} : (q + r) * p ≃ q * p + r * p
 
-export Multiplication.Props (
-  mul_assoc mul_comm mul_compat_from_integer mul_distribL mul_distribR
-  mul_identL mul_identR mul_substL mul_substR
-)
+alias mul_assoc := Multiplication.Props.mul_assoc
+alias mul_comm := Multiplication.Props.mul_comm
+alias mul_compat_from_integer := Multiplication.Props.mul_compat_from_integer
+alias mul_distribL := Multiplication.Props.mul_distribL
+alias mul_distribR := Multiplication.Props.mul_distribR
+alias mul_identL := Multiplication.Props.mul_identL
+alias mul_identR := Multiplication.Props.mul_identR
+alias mul_substL := Multiplication.Props.mul_substL
+alias mul_substR := Multiplication.Props.mul_substR
 
 attribute [gcongr] mul_substL mul_substR
 

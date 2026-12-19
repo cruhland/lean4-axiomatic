@@ -57,7 +57,8 @@ class Exponentiation.Props
   /-- Adding one to the exponent multiplies the result by the base. -/
   pow_step {x : α} {n : ℕ} : x ^ step n ≃ (x ^ n) * x
 
-export Exponentiation.Props (pow_step pow_zero)
+alias pow_zero := Exponentiation.Props.pow_zero
+alias pow_step := Exponentiation.Props.pow_step
 
 /-- All exponentiation axioms. -/
 class Exponentiation

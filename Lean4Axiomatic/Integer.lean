@@ -74,7 +74,7 @@ class Sgn.Ops
     (α : Type)
     extends Integer.Sgn.Ops (ℤ := ℤ) α
 
-export Integer.Sgn.Ops (sgn)
+export Integer (sgn)
 
 end Signed
 

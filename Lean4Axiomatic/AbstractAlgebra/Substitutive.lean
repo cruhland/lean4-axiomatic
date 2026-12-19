@@ -56,7 +56,7 @@ class Substitutive₁
   -/
   subst₁ {x₁ x₂ : α} : rα x₁ x₂ → rβ (f x₁) (f x₂)
 
-export Substitutive₁ (subst₁)
+alias subst₁ := Substitutive₁.subst₁
 
 /--
 Convenience function for the unary generalized substitution property, for a
@@ -112,7 +112,7 @@ class Injective
   -/
   inject {x₁ x₂ : α} : rβ (f x₁) (f x₂) → rα x₁ x₂
 
-export Injective (inject)
+alias inject := Injective.inject
 
 section neqv
 

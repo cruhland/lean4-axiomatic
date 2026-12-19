@@ -284,12 +284,11 @@ def predicateRewrite
   simpleRewrite (initialGoal := fn.mvarId!) directedRules
 
 /-- Perform elaboration on syntax matching `Lean.Parser.Category.term`. -/
-def termElab (termStx : Syntax) : TacticM Expr := do
-  -- Requiring metavariable resolution here causes failures
-  let term ← elabTerm termStx (expectedType? := none) (mayPostpone := true)
-  -- Elaboration failed; we need to give up to prevent subtle errors downstream
-  if term.hasSyntheticSorry then throwError "term did not elab: {term}"
-  return term
+def termElab (termStx : Syntax) : TacticM Expr :=
+  -- We want errors to bubble up so the user can address them
+  Lean.Elab.Term.withoutErrToSorry $
+    -- Requiring metavariable resolution here causes failures
+    elabTerm termStx (expectedType? := none) (mayPostpone := true)
 
 /-- Perform elaboration on syntax matching `Lean.Parser.Tactic.rwRuleSeq`. -/
 def rwRuleSeqElab (rwRuleSeqStx : Syntax) : TacticM (Array Expr) :=

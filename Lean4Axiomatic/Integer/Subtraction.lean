@@ -31,7 +31,7 @@ class Subtraction.Props
   /-- Subtraction is equivalent to addition of a negated second argument. -/
   sub_defn {a b : ℤ} : a - b ≃ a + (-b)
 
-export Subtraction.Props (sub_defn)
+alias sub_defn := Subtraction.Props.sub_defn
 
 /-- All integer subtraction axioms. -/
 class Subtraction

@@ -78,7 +78,8 @@ class Metric.Props
   -/
   between_order {p q r : ℚ} : p⊣ q ⊢r ↔ p ≤ q ∧ q ≤ r ∨ r ≤ q ∧ q ≤ p
 
-export Metric.Props (abs_sgn between_order close_dist dist_abs)
+export Metric.Props (abs_sgn between_order dist_abs)
+alias close_dist := Metric.Props.close_dist
 
 /-- All rational number metric axioms. -/
 class Metric

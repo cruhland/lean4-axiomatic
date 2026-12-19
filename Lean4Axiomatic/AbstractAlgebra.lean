@@ -4,7 +4,20 @@ public import Lean4Axiomatic.Logic
 
 @[expose] public section
 
-namespace Lean4Axiomatic.AA
+namespace Lean4Axiomatic
+
+/--
+Dummy type to enable easy aliasing of the `AA` namespace in other files:
+
+```
+open Lean4Axiomatic (AA)
+
+#check AA.subst₁
+```
+-/
+structure AA
+
+namespace AA
 
 open Logic (Either)
 open Relation.Equivalence (EqvOp)
@@ -38,7 +51,7 @@ class Associative {α : Sort u} [EqvOp α] (f : α → α → α) where
   -/
   assoc {x y z : α} : f (f x y) z ≃ f x (f y z)
 
-export Associative (assoc)
+alias assoc := Associative.assoc
 
 /--
 Class for types and operations that have either a left or right absorbing
@@ -506,7 +519,7 @@ class Compatible₂
   -/
   compat₂ {x y : α} : f (g x y) ≃ h (f x) (f y)
 
-export Compatible₂ (compat₂)
+alias compat₂ := Compatible₂.compat₂
 
 /--
 Class for types and operations that satisfy either the left- or right-handed
@@ -545,7 +558,7 @@ class DistributiveOn
   distrib {x y z : α} :
     hand.align f x (g y z) ≃ g (hand.align f x y) (hand.align f x z)
 
-export DistributiveOn (distrib)
+alias distrib := DistributiveOn.distrib
 
 /--
 Convenience function for the left-handed distributive property.
