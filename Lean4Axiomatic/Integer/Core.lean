@@ -92,19 +92,13 @@ higher priority than `Natural`'s default `OfNat` instance.
 -/
 @[default_instance low+2]
 instance literal {n : Nat} : OfNat ℤ n := {
-  ofNat := coe (OfNat.ofNat n : ℕ)
+  ofNat := (OfNat.ofNat n : ℕ)
 }
 
-/-- The integer one is not the same as the integer zero. -/
-theorem one_neqv_zero : (1 : ℤ) ≄ 0 :=
-  mt Conversion.from_natural_injective.inject Natural.one_neqv_zero
+/-- Useful for showing integer literals are nonzero. -/
+theorem nonzero_literal {n : Nat} : OfNat.ofNat n.succ ≄ 0 :=
+  mt Conversion.from_natural_injective.inject Natural.nonzero_literal
 
-instance one_neqv_zero_inst : AP ((1:ℤ) ≄ 0) := AP.mk one_neqv_zero
-
-/-- The integer two is not the same as the integer zero. -/
-theorem two_neqv_zero : (2:ℤ) ≄ 0 :=
-  mt Conversion.from_natural_injective.inject Natural.two_neqv_zero
-
-instance two_neqv_zero_inst : AP ((2:ℤ) ≄ 0) := AP.mk two_neqv_zero
+instance two_nonzero_inst : AP (2 ≄ 0) := AP.mk nonzero_literal
 
 end Lean4Axiomatic.Integer

@@ -35,7 +35,7 @@ def div_euclidean_nonneg
   let m := bn.val
   have : (m:ℤ) ≃ abs b := Rel.symm bn.property.left
   have : m > 0 := bn.property.right
-  have : AP (m ≄ 0) := AP.mk (Natural.neqv_zero_from_gt_zero ‹m > 0›)
+  have : AP (m ≄ 0) := AP.mk (Natural.pos_nonzero.mp ‹m > 0›)
 
   /- Natural number division and results -/
   let d' := n ÷ m
@@ -190,7 +190,7 @@ def div_floored (a b : ℤ) [AP (b ≄ 0)] : FlooredDivision a b :=
   let m := bn.val
   have : (m:ℤ) ≃ mb := Rel.symm bn.property.left
   have : m > 0 := bn.property.right
-  have : AP (m ≄ 0) := AP.mk (Natural.neqv_zero_from_gt_zero ‹m > 0›)
+  have : AP (m ≄ 0) := AP.mk (Natural.pos_nonzero.mp ‹m > 0›)
 
   /- Natural number division and results -/
   let d' := Natural.divide n m

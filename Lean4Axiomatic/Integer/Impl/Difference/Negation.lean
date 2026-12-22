@@ -22,7 +22,9 @@ from `b` to `a`.
 def neg : Difference ℕ → Difference ℕ
 | a——b => b——a
 
-scoped instance negOp : Neg (Difference ℕ) := {
+scoped instance negation_ops
+    {ℕ : Type} [Natural ℕ] : Negation.Ops (Difference ℕ)
+    := {
   neg := neg
 }
 
@@ -105,10 +107,14 @@ theorem neg_inverse : AA.Inverse (α := Difference ℕ) (-·) (· + ·) := {
   inverseR := { inverse := neg_invR }
 }
 
-scoped instance negation : Negation (Difference ℕ) := {
-  negOp := negOp
+scoped instance negation_props : Negation.Props (Difference ℕ) := {
   neg_substitutive := neg_substitutive
   neg_inverse := neg_inverse
+}
+
+scoped instance negation : Negation (Difference ℕ) := {
+  toOps := negation_ops
+  toProps := negation_props
 }
 
 end Lean4Axiomatic.Integer.Impl.Difference

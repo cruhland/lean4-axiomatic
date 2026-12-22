@@ -255,13 +255,13 @@ Square roots of unity are nonzero.
 theorem sqrt1_nonzero {p : ℚ} : Sqrt1 p → p ≄ 0 := by
   intro (_ : Sqrt1 p) (_ : p ≃ 0)
   show False
-  have : (1 : ℚ) ≃ 0 := calc
-    (1 : ℚ) ≃ _ := eqv_symm ‹Sqrt1 p›.elim
-    p * p   ≃ _ := by srw [‹p ≃ 0›]
-    0 * p   ≃ _ := mul_absorbL
-    0       ≃ _ := eqv_refl
-  have : (1 : ℚ) ≄ 0 := nonzero_one
-  exact absurd ‹(1 : ℚ) ≃ 0› ‹(1 : ℚ) ≄ 0›
+  have : 1 ≃ 0 := calc
+    1     ≃ _ := eqv_symm ‹Sqrt1 p›.elim
+    p * p ≃ _ := by srw [‹p ≃ 0›]
+    0 * p ≃ _ := mul_absorbL
+    0     ≃ _ := eqv_refl
+  have : 1 ≄ 0 := nonzero_literal
+  exact absurd ‹1 ≃ 0› ‹1 ≄ 0›
 
 /--
 Instance version of `sqrt1_nonzero`, to enable clean syntax for square roots of

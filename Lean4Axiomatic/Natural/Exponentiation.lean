@@ -325,8 +325,8 @@ one factor (because the exponent is nonzero), and since that factor is zero,
 the result is zero by absorption.
 -/
 theorem pow_eqv_zero
-  [Sign ℕ] [OfNat α 0] [AP ((1:α) ≄ 0)] [AA.ZeroProduct (α := α) (· * ·)]
-  [AA.Absorbing (0:α) (· * ·)] {x : α} {n : ℕ}
+  [OfNat α 0] [AP ((1:α) ≄ 0)] [AA.ZeroProduct (α := α) (· * ·)]
+  [AA.Absorbing (0:α) (· * ·)] [Induction.{1} ℕ] {x : α} {n : ℕ}
   : x^n ≃ 0 ↔ x ≃ 0 ∧ n ≄ 0
   := by
   apply Iff.intro
@@ -336,8 +336,7 @@ theorem pow_eqv_zero
   case mpr =>
     intro (And.intro (_ : x ≃ 0) (_ : n ≄ 0))
     show x^n ≃ 0
-    have : Positive n := Signed.positive_defn.mpr ‹n ≄ 0›
-    have (Exists.intro (n' : ℕ) (_ : step n' ≃ n)) := positive_step this
+    have (Subtype.mk (n' : ℕ) (_ : step n' ≃ n)) := step_back ‹n ≄ 0›
     calc
       _ ≃ x^n         := Rel.refl
       _ ≃ x^(step n') := by srw [←‹step n' ≃ n›]
@@ -352,8 +351,8 @@ A power of zero is either zero or one.
 Otherwise, the exponent is positive, and any nonempty product of zeros is zero.
 -/
 theorem pow_of_zero
-  [Sign ℕ] [OfNat α 0] [AP ((1:α) ≄ 0)] [AA.ZeroProduct (α := α) (· * ·)]
-  [AA.Absorbing (0:α) (· * ·)] {n : ℕ}
+  [OfNat α 0] [AP ((1:α) ≄ 0)] [AA.ZeroProduct (α := α) (· * ·)]
+  [AA.Absorbing (0:α) (· * ·)] [Induction.{1} ℕ] {n : ℕ}
   : (0:α)^n ≃ 0 ∨ (0:α)^n ≃ 1
   := by
   have : n ≃ 0 ∨ n ≄ 0 := (n ≃? 0).em

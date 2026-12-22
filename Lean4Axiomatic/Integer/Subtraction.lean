@@ -510,15 +510,15 @@ instance eqv? (a b : ℤ) : Decidable (a ≃ b) := by
     have : Decidable (a ≃ b) := isTrue this
     exact this
   | AA.OneOfThree₁.second (_ : sgn (a-b) ≃ 1) =>
-    have : (1:ℤ) ≄ 0 := one_neqv_zero
-    have : sgn (a-b) ≄ 0 := by prw [←‹sgn (a-b) ≃ 1›] ‹(1:ℤ) ≄ 0›
+    have : 1 ≄ 0 := nonzero_literal
+    have : sgn (a-b) ≄ 0 := by prw [←‹sgn (a-b) ≃ 1›] ‹1 ≄ 0›
     have : a-b ≄ 0 := mt sgn_zero.mpr this
     have : a ≄ b := mt zero_diff_iff_eqv.mpr this
     have : Decidable (a ≃ b) := isFalse this
     exact this
   | AA.OneOfThree₁.third (_ : sgn (a-b) ≃ -1) =>
-    have : (-1:ℤ) ≄ 0 := neg_one_neqv_zero
-    have : sgn (a-b) ≄ 0 := by prw [←‹sgn (a-b) ≃ -1›] ‹(-1:ℤ) ≄ 0›
+    have : -1 ≄ 0 := neg_one_neqv_zero
+    have : sgn (a-b) ≄ 0 := by prw [←‹sgn (a-b) ≃ -1›] ‹-1 ≄ 0›
     have : a-b ≄ 0 := mt sgn_zero.mpr this
     have : a ≄ b := mt zero_diff_iff_eqv.mpr this
     have : Decidable (a ≃ b) := isFalse this

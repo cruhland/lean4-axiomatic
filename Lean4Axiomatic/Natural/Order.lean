@@ -215,6 +215,13 @@ theorem ge_zero {n : ℕ} : n ≥ 0 := by
   have : n ≥ 0 := le_defn.mpr (Exists.intro n ‹0 + n ≃ n›)
   exact this
 
+/-- Positive natural numbers are nonzero. -/
+theorem pos_nonzero {n : ℕ} : n > 0 ↔ n ≄ 0 := calc
+  _ ↔ n > 0         := Iff.rfl
+  _ ↔ n ≥ 0 ∧ 0 ≄ n := lt_defn
+  _ ↔ 0 ≄ n         := Iff.intro (·.right) (And.intro ge_zero)
+  _ ↔ n ≄ 0         := Iff.intro Rel.symm Rel.symm
+
 theorem le_step_split {n m : ℕ} : n ≤ step m → n ≤ m ∨ n ≃ step m := by
   intro (_ : n ≤ step m)
   show n ≤ m ∨ n ≃ step m
@@ -488,7 +495,7 @@ theorem lt_substR_add {n₁ n₂ m : ℕ} : n₁ < n₂ → m + n₁ < m + n₂ 
     _ < n₂ + m := by srw [‹n₁ < n₂›]
     _ ≃ m + n₂ := add_comm
 
-variable [Sign ℕ]
+variable [Induction.{1} ℕ]
 
 /--
 A useful way to convert between _less than_ and _less than or equal to_ while
@@ -510,8 +517,7 @@ theorem lt_step_le {n m : ℕ} : n < m ↔ step n ≤ m := by
         n + 0 ≃ _ := by srw [←‹d ≃ 0›]
         n + d ≃ _ := ‹n + d ≃ m›
         m     ≃ _ := Rel.refl
-    have : Positive d := Signed.positive_defn.mpr ‹d ≄ 0›
-    have ⟨d', (_ : step d' ≃ d)⟩ := positive_step ‹Positive d›
+    have ⟨d', (_ : step d' ≃ d)⟩ := step_back ‹d ≄ 0›
     show step n ≤ m
     apply le_defn.mpr
     exists d'
@@ -563,23 +569,19 @@ theorem lt_stepR {n m : ℕ} : n < step m ↔ n ≤ m := calc
 
 /--
 The _less than_ relation between two natural numbers `n` and `m` is
-equivalent to there being a positive natural number -- the _difference_
+equivalent to there being a nonzero natural number -- the _difference_
 between `n` and `m` -- that, when added to `n`, results in `m`.
-
-**Intuition**: This is already quite intuitive, as it's clear that for one
-number to be less than another, there must be a nonzero gap between them.
 -/
-theorem lt_defn_add {n m : ℕ} : n < m ↔ ∃ k, Positive k ∧ m ≃ n + k := by
+theorem lt_defn_add {n m : ℕ} : n < m ↔ ∃ k, k ≄ 0 ∧ m ≃ n + k := by
   apply Iff.intro
   · intro (_ : n < m)
-    show ∃ k, Positive k ∧ m ≃ n + k
+    show ∃ k, k ≄ 0 ∧ m ≃ n + k
     have : step n ≤ m := lt_step_le.mp ‹n < m›
     have ⟨k, (_ : step n + k ≃ m)⟩ := le_defn.mp ‹step n ≤ m›
     exists step k
     apply And.intro
-    · show Positive (step k)
+    · show step k ≄ 0
       have : step k ≄ 0 := step_neqv_zero
-      have : Positive (step k) := Signed.positive_defn.mpr ‹step k ≄ 0›
       exact this
     · show m ≃ n + step k
       calc
@@ -587,13 +589,13 @@ theorem lt_defn_add {n m : ℕ} : n < m ↔ ∃ k, Positive k ∧ m ≃ n + k :=
         step n + k   ≃ _ := step_add
         step (n + k) ≃ _ := Rel.symm add_step
         n + step k   ≃ _ := Rel.refl
-  · intro ⟨k, (_ : Positive k), (_ : m ≃ n + k)⟩
+  · intro ⟨k, (_ : k ≄ 0), (_ : m ≃ n + k)⟩
     show n < m
     apply lt_step_le.mpr
     show step n ≤ m
     apply le_defn.mpr
     show ∃ k, step n + k ≃ m
-    have ⟨k', (_ : step k' ≃ k)⟩ := positive_step ‹Positive k›
+    have ⟨k', (_ : step k' ≃ k)⟩ := step_back ‹k ≄ 0›
     exists k'
     show step n + k' ≃ m
     calc
@@ -614,32 +616,6 @@ theorem lt_zero {n : ℕ} : n ≮ 0 := by
     step n + d   ≃ _ := ‹step n + d ≃ 0›
     0            ≃ _ := Rel.refl
   exact absurd ‹step (n + d) ≃ 0› step_neqv_zero
-
-/--
-A natural number is positive iff it's greater than zero.
-
-**Proof intuition**: The _less than_ relation can be defined in terms of a
-positive difference between its two arguments. If the left argument is zero,
-then the right argument must be positive.
--/
-theorem lt_zero_pos {n : ℕ} : Positive n ↔ n > 0 := by
-  apply Iff.intro
-  · intro (_ : Positive n)
-    show 0 < n
-    apply lt_defn_add.mpr
-    show ∃ k, Positive k ∧ n ≃ 0 + k
-    exists n
-    apply And.intro
-    · show Positive n
-      exact ‹Positive n›
-    · show n ≃ 0 + n
-      exact Rel.symm zero_add
-  · intro (_ : 0 < n)
-    show Positive n
-    have ⟨k, ⟨(_ : Positive k), (_ : n ≃ 0 + k)⟩⟩ := lt_defn_add.mp ‹0 < n›
-    have : k ≃ n := Rel.symm (Rel.trans ‹n ≃ 0 + k› zero_add)
-    have : Positive n := by prw [‹k ≃ n›] ‹Positive k›
-    exact this
 
 /--
 The _less than or equivalent to_ relation can be formed from, or split into,
@@ -761,7 +737,7 @@ theorem ind_from
     | Or.inr (_ : m ≃ step k) =>
       have : motive (step k) := motive_subst ‹m ≃ step k› ‹motive m›
       exact this
-  have : n ≥ m → motive n := ind_on n z s
+  have : n ≥ m → motive n := ind_on.{0} n z s
   have : motive n := this ‹n ≥ m›
   exact this
 
@@ -877,54 +853,6 @@ instance trans_gt_ge_gt_inst : Trans (α := ℕ) (· > ·) (· ≥ ·) (· > ·)
   trans := trans_gt_ge_gt
 }
 
-/-- Positive natural numbers are nonzero. -/
-theorem neqv_zero_from_gt_zero {n : ℕ} : n > 0 → n ≄ 0 := by
-  intro (_ : n > 0)
-  have : Positive n := Natural.lt_zero_pos.mpr ‹n > 0›
-  have : n ≄ 0 := Signed.positive_defn.mp ‹Positive n›
-  exact this
-
-/--
-Positive natural numbers are exactly those that are greater than or equivalent
-to one.
-
-**Property and proof intuition**: Follows directly from `lt_zero_pos` (positive
-naturals are greater than zero) and ordering properties.
--/
-theorem positive_ge {n : ℕ} : Positive n ↔ n ≥ 1 := by
-  apply Iff.intro
-  case mp =>
-    intro (_ : Positive n)
-    show n ≥ 1
-    have : n > 0 := lt_zero_pos.mp ‹Positive n›
-    calc
-      _ = (1:ℕ)  := rfl
-      _ ≃ step 0 := literal_step
-      _ ≤ n      := lt_step_le.mp ‹n > 0›
-  case mpr =>
-    intro (_ : n ≥ 1)
-    show Positive n
-    have : n > 0 := calc
-      _ = (0:ℕ) := rfl
-      _ < step 0 := lt_step
-      _ ≃ 1      := Rel.symm literal_step
-      _ ≤ n      := ‹n ≥ 1›
-    have : Positive n := lt_zero_pos.mpr this
-    exact this
-
-/--
-Integers greater than zero are exactly those that are greater than or
-equivalent to one.
-
-**Property intuition**: There's no integer between zero and one.
-
-**Proof intuition**: Follows from `lt_zero_pos` and `positive_ge`.
--/
-theorem gt_zero_iff_ge_one {n : ℕ} : n > 0 ↔ n ≥ 1 := calc
-  _ ↔ n > 0      := Iff.rfl
-  _ ↔ Positive n := lt_zero_pos.symm
-  _ ↔ n ≥ 1      := positive_ge
-
 /--
 Very general property about ordering which often simplifies proofs that would
 otherwise have had to use induction.
@@ -1008,6 +936,80 @@ theorem le_gt_false {n m : ℕ} : n ≤ m → n > m → False := by
   | .inr (_ : n ≃ m) => .twoAndThree ‹n ≃ m› ‹n > m›
   have : ¬twoOfThree := (trichotomy n m).atMostOne
   exact absurd ‹twoOfThree› ‹¬twoOfThree›
+
+section uses_sign
+variable [Sign ℕ]
+
+/--
+A natural number is positive iff it's greater than zero.
+
+**Proof intuition**: The _less than_ relation can be defined in terms of a
+positive difference between its two arguments. If the left argument is zero,
+then the right argument must be positive.
+-/
+theorem lt_zero_pos {n : ℕ} : Positive n ↔ n > 0 := by
+  apply Iff.intro
+  · intro (_ : Positive n)
+    show 0 < n
+    apply lt_defn_add.mpr
+    show ∃ k, k ≄ 0 ∧ n ≃ 0 + k
+    exists n
+    apply And.intro
+    · show n ≄ 0
+      have : n ≄ 0 := Signed.positive_defn.mp ‹Positive n›
+      exact ‹n ≄ 0›
+    · show n ≃ 0 + n
+      exact Rel.symm zero_add
+  · intro (_ : 0 < n)
+    show Positive n
+    have ⟨k, ⟨(_ : k ≄ 0), (_ : n ≃ 0 + k)⟩⟩ := lt_defn_add.mp ‹0 < n›
+    have : k ≃ n := Rel.symm (Rel.trans ‹n ≃ 0 + k› zero_add)
+    have : Positive k := Signed.positive_defn.mpr ‹k ≄ 0›
+    have : Positive n := by prw [‹k ≃ n›] ‹Positive k›
+    exact this
+
+/--
+Positive natural numbers are exactly those that are greater than or equivalent
+to one.
+
+**Property and proof intuition**: Follows directly from `lt_zero_pos` (positive
+naturals are greater than zero) and ordering properties.
+-/
+theorem positive_ge {n : ℕ} : Positive n ↔ n ≥ 1 := by
+  apply Iff.intro
+  case mp =>
+    intro (_ : Positive n)
+    show n ≥ 1
+    have : n > 0 := lt_zero_pos.mp ‹Positive n›
+    calc
+      _ = (1:ℕ)  := rfl
+      _ ≃ step 0 := literal_step
+      _ ≤ n      := lt_step_le.mp ‹n > 0›
+  case mpr =>
+    intro (_ : n ≥ 1)
+    show Positive n
+    have : n > 0 := calc
+      _ = (0:ℕ) := rfl
+      _ < step 0 := lt_step
+      _ ≃ 1      := Rel.symm literal_step
+      _ ≤ n      := ‹n ≥ 1›
+    have : Positive n := lt_zero_pos.mpr this
+    exact this
+
+/--
+Integers greater than zero are exactly those that are greater than or
+equivalent to one.
+
+**Property intuition**: There's no integer between zero and one.
+
+**Proof intuition**: Follows from `lt_zero_pos` and `positive_ge`.
+-/
+theorem gt_zero_iff_ge_one {n : ℕ} : n > 0 ↔ n ≥ 1 := calc
+  _ ↔ n > 0      := Iff.rfl
+  _ ↔ Positive n := lt_zero_pos.symm
+  _ ↔ n ≥ 1      := positive_ge
+
+end uses_sign
 
 /--
 Defines `compare`, a comparison function on natural numbers, that determines
@@ -1161,8 +1163,6 @@ def le_split_either {n m : ℕ} : n ≤ m → Either (n < m) (n ≃ m) := by
     have : compare n m = Ordering.gt := res
     have : n > m := compare_gt.mp ‹compare n m = Ordering.gt›
     exact show Either (n < m) (n ≃ m) from (le_gt_false ‹n ≤ m› ‹n > m›).elim
-
-variable [Induction.{1} ℕ]
 
 /--
 Compute the difference between natural numbers in a

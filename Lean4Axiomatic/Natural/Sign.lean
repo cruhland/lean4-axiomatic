@@ -72,64 +72,6 @@ exactly the nonzero numbers.
 theorem step_positive {n : ℕ} : Positive (step n) :=
   Signed.positive_defn.mpr step_neqv_zero
 
-/-- One is a positive natural number. -/
-theorem one_positive : Positive (1:ℕ) := by
-  have : step 0 ≃ 1 := Rel.symm literal_step
-  have : Positive (step 0) := step_positive
-  have : Positive 1 := by prw [‹step 0 ≃ 1›] this
-  exact this
-
-variable [Induction.{0} ℕ]
-
-/--
-Every positive natural number is the successor of a natural number.
-
-**Property and proof intuition**: The smallest positive natural number, `1`, is
-the successor of `0`. Every other positive number is the successor of another
-positive number.
--/
-theorem positive_step {n : ℕ} : Positive n → ∃ m : ℕ, step m ≃ n := by
-  apply cases_on (motive := λ n => Positive n → ∃ m, step m ≃ n) n
-  case zero =>
-    intro (_ : Positive (0:ℕ))
-    apply False.elim
-    show False
-    have : (0:ℕ) ≄ 0 := Signed.positive_defn.mp ‹Positive (0:ℕ)›
-    apply this
-    show 0 ≃ 0
-    exact Rel.refl
-  case step =>
-    intro n (_ : Positive (step n))
-    show ∃ (m : ℕ), step m ≃ step n
-    exact Exists.intro n Rel.refl
-
-variable [Addition ℕ]
-
-/--
-Addition to a positive number preserves its positivity.
-
-**Property intuition**: The only non-positive natural number is zero. Adding to
-a positive number can never decrease it, and thus can never make it zero, i.e.
-non-positive.
-
-**Proof intuition**: If adding zero, then we already know the result is
-positive because it hasn't changed. Otherwise, we're adding a successor so the
-result has at least one `step` in it, which cannot be equivalent to
-zero and is thus positive.
--/
-theorem positive_add {n m : ℕ} : Positive n → Positive (n + m) := by
-  intro (_ : Positive n)
-  show Positive (n + m)
-  apply cases_on (motive := λ m => Positive (n + m)) m
-  case zero =>
-    show Positive (n + 0)
-    prw [←add_zero] ‹Positive n›
-  case step =>
-    intro (m : ℕ)
-    show Positive (n + step m)
-    have : step (n + m) ≄ 0 := step_neqv_zero
-    have : Positive (step (n + m)) := Signed.positive_defn.mpr this
-    have : Positive (n + step m) := by prw [←add_step] this
-    exact this
+-- TODO: move/remove each definition until Positive is gone
 
 end Lean4Axiomatic.Natural

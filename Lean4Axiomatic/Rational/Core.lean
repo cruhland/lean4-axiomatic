@@ -76,12 +76,18 @@ instance coe_from_integer_inst
   coe := from_integer
 }
 
-/-- Natural number literals can be converted into rational numbers. -/
+/--
+Natural number literals can be converted into rational numbers.
+
+To resolve situations with ambiguous literals, it's a default instance with a
+higher priority than `Integer`'s default `OfNat` instance.
+-/
+@[default_instance low+3]
 instance of_nat_inst
     {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
     {ℚ : Type} [Conversion.Ops ℚ] {n : Nat} : OfNat ℚ n
     := {
-  ofNat := ((OfNat.ofNat n : ℤ) : ℚ)
+  ofNat := (OfNat.ofNat n : ℤ)
 }
 
 /-- Properties of rational number conversion. -/
@@ -153,13 +159,9 @@ instance from_integer_preserves_nonzero_inst
     :=
   AP.mk (from_integer_preserves_nonzero ‹Integer.Nonzero a›)
 
-/-- One and zero are distinct rational numbers. -/
-theorem nonzero_one : (1:ℚ) ≄ 0 :=
-  mt from_integer_inject Integer.one_neqv_zero
-
-/-- Two and zero are distinct rational numbers. -/
-theorem nonzero_two : (2:ℚ) ≄ 0 :=
-  mt from_integer_inject Integer.two_neqv_zero
+/-- Useful for showing rational number literals are nonzero. -/
+theorem nonzero_literal {n : Nat} : OfNat.ofNat n.succ ≄ 0 :=
+  mt from_integer_inject Integer.nonzero_literal
 
 /-!
 ### Instances for `OfNat` literals
@@ -183,7 +185,7 @@ we need one for. Even a macro-based solution would amount to the same thing,
 just with less boilerplate.
 -/
 
-instance nonzero_one_inst : AP ((1:ℚ) ≄ 0) := AP.mk nonzero_one
-instance nonzero_two_inst : AP ((2:ℚ) ≄ 0) := AP.mk nonzero_two
+instance nonzero_one_inst : AP (1 ≄ 0) := AP.mk nonzero_literal
+instance nonzero_two_inst : AP (2 ≄ 0) := AP.mk nonzero_literal
 
 end Lean4Axiomatic.Rational

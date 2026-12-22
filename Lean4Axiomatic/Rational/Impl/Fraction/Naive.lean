@@ -113,35 +113,33 @@ theorem eqv_trans_impossible
   let q : NaiveFraction ℤ := 0//0
   let r : NaiveFraction ℤ := 1//1
 
-  have : (1:ℤ) * 0 ≃ 0 * 0 := calc
-    _ = (1:ℤ) * 0 := rfl
-    _ ≃ 0         := AA.absorbR
-    _ ≃ 0 * 0     := Rel.symm AA.absorbR
+  have : 1 * 0 ≃ 0 * 0 := calc
+    _ = 1 * 0 := rfl
+    _ ≃ 0     := AA.absorbR
+    _ ≃ 0 * 0 := Rel.symm AA.absorbR
   have : p ≃ q := calc
     _ = p    := rfl
     _ = 1//0 := rfl
-    _ ≃ 0//0 := ‹(1:ℤ) * 0 ≃ 0 * 0›
+    _ ≃ 0//0 := ‹1 * 0 ≃ 0 * 0›
     _ = q    := rfl
 
-  have : (0:ℤ) * 1 ≃ 1 * 0 := calc
-    _ = (0:ℤ) * 1 := rfl
-    _ ≃ 1 * 0     := AA.comm
+  have : 0 * 1 ≃ 1 * 0 := AA.comm
   have : q ≃ r := calc
     _ = q    := rfl
     _ = 0//0 := rfl
-    _ ≃ 1//1 := ‹(0:ℤ) * 1 ≃ 1 * 0›
+    _ ≃ 1//1 := ‹0 * 1 ≃ 1 * 0›
     _ = r    := rfl
 
-  have : p ≃ r             := trans ‹p ≃ q› ‹q ≃ r›
-  have : (1:ℤ)//0 ≃ 1//1   := ‹p ≃ r›
-  have : (1:ℤ) * 1 ≃ 1 * 0 := ‹(1:ℤ)//0 ≃ 1//1›
-  have : (1:ℤ) ≃ 0 := calc
-    _ = (1:ℤ) := rfl
+  have : p ≃ r := trans ‹p ≃ q› ‹q ≃ r›
+  have : 1//0 ≃ 1//1   := ‹p ≃ r›
+  have : 1 * 1 ≃ 1 * 0 := ‹1//0 ≃ 1//1›
+  have : 1 ≃ 0 := calc
+    _ = 1     := rfl
     _ ≃ 1 * 1 := Rel.symm AA.identR
-    _ ≃ 1 * 0 := ‹(1:ℤ) * 1 ≃ 1 * 0›
+    _ ≃ 1 * 0 := ‹1 * 1 ≃ 1 * 0›
     _ ≃ 0     := AA.absorbR
-  have : (1:ℤ) ≄ 0 := Integer.one_neqv_zero
-  exact absurd ‹(1:ℤ) ≃ 0› ‹(1:ℤ) ≄ 0›
+  have : 1 ≄ 0 := Integer.nonzero_literal
+  exact absurd ‹1 ≃ 0› ‹1 ≄ 0›
 
 /-!
 Although general transitivity is impossible, by imposing some restrictions we

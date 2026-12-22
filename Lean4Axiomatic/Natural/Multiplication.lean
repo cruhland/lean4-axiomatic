@@ -382,38 +382,16 @@ instance mul_monoid : CA.Monoid.Monoid (α := ℕ) := {
   toProps := mul_monoid_props
 }
 
-variable [Sign ℕ]
+variable [Order ℕ]
 
-/--
-A product is positive iff both of its factors are positive.
-
-**Property and proof intuition**: If either factor was zero, the product would
-have to be zero as well, due to `mul_split_zero`.
--/
-theorem mul_preserves_positive
-    {n m : ℕ} : Positive (n * m) ↔ Positive n ∧ Positive m
-    := by
-  apply Iff.intro
-  case mp =>
-    intro (_ : Positive (n * m))
-    show Positive n ∧ Positive m
-    have : n * m ≄ 0 := positive_defn.mp ‹Positive (n * m)›
-    have : ¬(n ≃ 0 ∨ m ≃ 0) := mt mul_split_zero.mpr this
-    have (And.intro (_ : n ≄ 0) (_ : m ≄ 0)) :=
-      Logic.not_or_iff_and_not.mp this
-    have : Positive n := positive_defn.mpr ‹n ≄ 0›
-    have : Positive m := positive_defn.mpr ‹m ≄ 0›
-    exact And.intro ‹Positive n› ‹Positive m›
-  case mpr =>
-    intro (And.intro (_ : Positive n) (_ : Positive m))
-    show Positive (n * m)
-    have : n ≄ 0 := positive_defn.mp ‹Positive n›
-    have : m ≄ 0 := positive_defn.mp ‹Positive m›
-    have : n ≄ 0 ∧ m ≄ 0 := And.intro ‹n ≄ 0› ‹m ≄ 0›
-    have : ¬(n ≃ 0 ∨ m ≃ 0) := Logic.not_or_iff_and_not.mpr this
-    have : n * m ≄ 0 := mt mul_split_zero.mp this
-    have : Positive (n * m) := positive_defn.mpr this
-    exact this
+/-- A product is positive iff both of its factors are positive. -/
+theorem mul_preserves_positive {n m : ℕ} : n * m > 0 ↔ n > 0 ∧ m > 0 := calc
+  _ ↔ n * m > 0        := Iff.rfl
+  _ ↔ n * m ≄ 0        := pos_nonzero
+  _ ↔ ¬(n ≃ 0 ∨ m ≃ 0) := Logic.iff_subst_contra mt mul_split_zero
+  _ ↔ n ≄ 0 ∧ m ≄ 0    := Logic.not_or_iff_and_not
+  _ ↔ n > 0 ∧ m ≄ 0    := Logic.iff_subst_covar Logic.and_mapL pos_nonzero.symm
+  _ ↔ n > 0 ∧ m > 0    := Logic.iff_subst_covar Logic.and_mapR pos_nonzero.symm
 
 /--
 The product of positive natural numbers is positive.
@@ -421,37 +399,35 @@ The product of positive natural numbers is positive.
 Corollary of `mul_preserves_positive` that curries the hypotheses for
 convenience.
 -/
-theorem mul_positive {n m : ℕ}
-    : Positive n → Positive m → Positive (n * m) := by
-  intro (_ : Positive n) (_ : Positive m)
-  show Positive (n * m)
-  exact mul_preserves_positive.mpr (And.intro ‹Positive n› ‹Positive m›)
+theorem mul_positive {n m : ℕ} : n > 0 → m > 0 → n * m > 0 := by
+  intro (_ : n > 0) (_ : m > 0)
+  show n * m > 0
+  exact mul_preserves_positive.mpr (And.intro ‹n > 0› ‹m > 0›)
 
-variable [Order ℕ]
+variable [Induction.{1} ℕ]
 
 /--
 Multiplication on the right by a positive natural number preserves the strict
 ordering of any two natural numbers.
-
-**Proof intuition**: two strictly ordered natural numbers have a positive
-difference between them. Multiplying them by another positive natural number
-also multiplies their difference, which remains positive.
 -/
 @[gcongr]
 theorem mul_substL_lt
-    {n₁ n₂ m : ℕ} : Positive m → n₁ < n₂ → n₁ * m < n₂ * m
+    {n₁ n₂ m : ℕ} : m > 0 → n₁ < n₂ → n₁ * m < n₂ * m
     := by
-  intro (_ : Positive m) (_ : n₁ < n₂)
+  intro (_ : m > 0) (_ : n₁ < n₂)
   show n₁ * m < n₂ * m
-  have ⟨(d : ℕ), (_ : Positive d), (_ : n₂ ≃ n₁ + d)⟩ :=
+
+  have ⟨(d : ℕ), (_ : d ≄ 0), (_ : n₂ ≃ n₁ + d)⟩ :=
     lt_defn_add.mp ‹n₁ < n₂›
   have : n₂ * m ≃ n₁ * m + d * m := calc
     n₂ * m         ≃ _ := by srw [‹n₂ ≃ n₁ + d›]
     (n₁ + d) * m   ≃ _ := AA.distribR
     n₁ * m + d * m ≃ _ := Rel.refl
-  have : Positive (d * m) := mul_positive ‹Positive d› ‹Positive m›
+  have : d > 0 := pos_nonzero.mpr ‹d ≄ 0›
+  have : d * m > 0 := mul_positive ‹d > 0› ‹m > 0›
+  have : d * m ≄ 0 := pos_nonzero.mp ‹d * m > 0›
   exact lt_defn_add.mpr
-    ⟨d * m, ‹Positive (d * m)›, ‹n₂ * m ≃ n₁ * m + d * m›⟩
+    ⟨d * m, ‹d * m ≄ 0›, ‹n₂ * m ≃ n₁ * m + d * m›⟩
 
 /--
 Multiplication on the left by a positive natural number preserves the strict
@@ -459,9 +435,9 @@ ordering of any two natural numbers.
 -/
 @[gcongr]
 theorem mul_substR_lt
-    {n₁ n₂ m : ℕ} : Positive m → n₁ < n₂ → m * n₁ < m * n₂
+    {n₁ n₂ m : ℕ} : m > 0 → n₁ < n₂ → m * n₁ < m * n₂
     := by
-  intro (_ : Positive m) (_ : n₁ < n₂)
+  intro (_ : m > 0) (_ : n₁ < n₂)
   show m * n₁ < m * n₂
   calc
     _ = m * n₁ := rfl
@@ -470,7 +446,7 @@ theorem mul_substR_lt
     _ ≃ m * n₂ := mul_comm
 
 instance mul_substitutive_lt
-    : AA.Substitutive₂ (α := ℕ) (· * ·) Positive (· < ·) (· < ·)
+    : AA.Substitutive₂ (α := ℕ) (· * ·) (· > 0) (· < ·) (· < ·)
     := {
   substitutiveL := { subst₂ := mul_substL_lt }
   substitutiveR := { subst₂ := mul_substR_lt }
@@ -490,7 +466,7 @@ theorem mul_cancelL
   apply AA.CancellativeOn.mk
   intro x y₁ y₂ (_ : x ≄ 0) (_ : x * y₁ ≃ x * y₂)
   show y₁ ≃ y₂
-  have : Positive x := Signed.positive_defn.mpr ‹x ≄ 0›
+  have : x > 0 := pos_nonzero.mpr ‹x ≄ 0›
   have notTwoOfThree := (trichotomy (x * y₁) (x * y₂)).atMostOne
   match (trichotomy y₁ y₂).atLeastOne with
   | AA.OneOfThree.first (_ : y₁ < y₂) =>
@@ -516,6 +492,8 @@ instance mul_cancellative
   cancellativeR := AA.cancelR_from_cancelL mul_cancelL
 }
 
+variable [Sign ℕ]
+
 /--
 The only way that two natural numbers can multiply to one is if they are both
 one as well.
@@ -528,9 +506,14 @@ theorem factors_eqv_1 {n m : ℕ} : n * m ≃ 1 ↔ n ≃ 1 ∧ m ≃ 1 := by
   case mp =>
     intro (_ : n * m ≃ 1)
     show n ≃ 1 ∧ m ≃ 1
-    have : Positive (n * m) := by prw [←‹n * m ≃ 1›] one_positive
-    have (And.intro (_ : Positive n) (_ : Positive m)) :=
-      mul_preserves_positive.mp this
+
+    have : 1 ≄ 0 := nonzero_literal
+    have : Positive 1 := Signed.positive_defn.mpr ‹1 ≄ 0›
+    have : Positive (n * m) := by prw [←‹n * m ≃ 1›] ‹Positive 1›
+    have : n * m > 0 := lt_zero_pos.mp ‹Positive (n * m)›
+    have (And.intro (_ : n > 0) (_ : m > 0)) := mul_preserves_positive.mp this
+    have : Positive n := lt_zero_pos.mpr ‹n > 0›
+    have : Positive m := lt_zero_pos.mpr ‹m > 0›
     have : n ≥ 1 := positive_ge.mp ‹Positive n›
     have : n > 1 ∨ n ≃ 1 := ge_split this
     match this with
@@ -555,6 +538,7 @@ theorem factors_eqv_1 {n m : ℕ} : n * m ≃ 1 ↔ n ≃ 1 ∧ m ≃ 1 := by
   case mpr =>
     intro (And.intro (_ : n ≃ 1) (_ : m ≃ 1))
     show n * m ≃ 1
+
     calc
       n * m ≃ _ := by srw [‹n ≃ 1›]
       1 * m ≃ _ := AA.identL

@@ -3,28 +3,35 @@ public import Lean4Axiomatic.Integer.Multiplication
 
 @[expose] public section
 
-/-!
-# Integer negation
--/
+/-! # Integer negation -/
 
 namespace Lean4Axiomatic.Integer
 
-/-!
-## Axioms
--/
+/-! ## Axioms -/
+
+/-- Operations pertaining to integer negation. -/
+class Negation.Ops (ℤ : outParam Type) where
+  /-- Negation of integers. -/
+  neg : ℤ → ℤ
+
+@[reducible] alias neg := Negation.Ops.neg
 
 /--
-Definition of negation, and properties that it must satisfy.
+Enables the use of the `-·` operator for negation.
 
-All other properties of negation can be derived from these.
+To resolve situations with ambiguous literals, it's a default instance with a
+higher priority than `Int`'s default `Neg` instance.
 -/
-class Negation
-    {ℕ : outParam Type} [Natural ℕ]
-    (ℤ : outParam Type) [Core ℤ] [Addition ℤ]
-    where
-  /-- Definition of and syntax for negation. -/
-  negOp : Neg ℤ
+@[default_instance mid+1]
+instance neg_op_inst {ℤ : Type} [Negation.Ops ℤ] : Neg ℤ := {
+  neg := neg
+}
 
+/-- Properties of integer negation. -/
+class Negation.Props
+    {ℕ : outParam Type} [Natural ℕ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ] [Ops ℤ]
+    where
   /--
   Negation preserves equality of integers; two equal integers are still equal
   after both are negated.
@@ -34,19 +41,28 @@ class Negation
   /-- An integer added to its negation is always zero. -/
   neg_inverse : AA.Inverse (α := ℤ) (-·) (· + ·)
 
-attribute [implicit_reducible, instance] Negation.negOp
-attribute [instance] Negation.neg_inverse
-attribute [instance] Negation.neg_substitutive
+alias neg_inverse := Negation.Props.neg_inverse
+alias neg_substitutive := Negation.Props.neg_substitutive
 
-export Negation (negOp)
+attribute [instance] neg_inverse
+attribute [instance] neg_substitutive
 
-/-!
-## Derived properties
--/
+/-- All integer negation axioms. -/
+class Negation
+    {ℕ : outParam Type} [Natural ℕ]
+    (ℤ : outParam Type) [Core ℤ] [Addition ℤ]
+    where
+  toOps : Negation.Ops ℤ
+  toProps : Negation.Props ℤ
 
-variable {ℕ : Type} [Natural ℕ]
-variable {ℤ : Type} [Core ℤ]
-variable [Addition ℤ] [Negation ℤ]
+attribute [implicit_reducible, instance] Negation.toOps
+attribute [instance] Negation.toProps
+
+/-! ## Derived properties -/
+
+variable
+  {ℕ : Type} [Natural ℕ]
+  {ℤ : Type} [Core ℤ] [Addition ℤ] [Negation ℤ]
 
 open Coe (coe)
 open Natural (step)
@@ -175,22 +191,17 @@ theorem add_injectR {a₁ a₂ b : ℤ} : a₁ + b ≃ a₂ + b ↔ a₁ ≃ a�
 
 variable [Multiplication ℤ]
 
-/--
-The integer negative one (`-1`) is not equivalent to zero.
-
-**Proof intuition**: Assume that it is; add one to both sides, obtaining
-`0 ≃ 1`. Contradict with `0 ≄ 1` to prove the negation.
--/
-theorem neg_one_neqv_zero : -1 ≄ (0:ℤ) := by
-  intro (_ : -1 ≃ (0:ℤ))
+/-- The integer negative one (`-1`) is not equivalent to zero. -/
+theorem neg_one_neqv_zero : -1 ≄ 0 := by
+  intro (_ : -1 ≃ 0)
   show False
-  have : 1 ≃ (0:ℤ) := calc
+  have : 1 ≃ 0 := calc
     1      ≃ _ := Rel.symm AA.identR
-    1 + 0  ≃ _ := AA.substR (Rel.symm ‹-1 ≃ (0:ℤ)›)
+    1 + 0  ≃ _ := AA.substR (Rel.symm ‹-1 ≃ 0›)
     1 + -1 ≃ _ := AA.inverseR
     0      ≃ _ := Rel.refl
-  have : (1:ℤ) ≄ 0 := one_neqv_zero
-  exact absurd ‹1 ≃ (0:ℤ)› ‹1 ≄ (0:ℤ)›
+  have : 1 ≄ 0 := nonzero_literal
+  exact absurd ‹1 ≃ 0› ‹1 ≄ 0›
 
 /--
 The integer negative one (`-1`) is not equivalent to one.
@@ -226,7 +237,7 @@ theorem signs_distinct {a : ℤ} : ¬ AA.TwoOfThree (a ≃ 0) (a ≃ 1) (a ≃ -
   show False
   match two with
   | AA.TwoOfThree.oneAndTwo (_ : a ≃ 0) (_ : a ≃ 1) =>
-    exact Rel.trans_failR ‹a ≃ 1› one_neqv_zero ‹a ≃ 0›
+    exact Rel.trans_failR ‹a ≃ 1› nonzero_literal ‹a ≃ 0›
   | AA.TwoOfThree.oneAndThree (_ : a ≃ 0) (_ : a ≃ -1) =>
     exact Rel.trans_failR ‹a ≃ -1› neg_one_neqv_zero ‹a ≃ 0›
   | AA.TwoOfThree.twoAndThree (_ : a ≃ 1) (_ : a ≃ -1) =>

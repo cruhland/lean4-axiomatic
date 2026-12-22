@@ -147,7 +147,7 @@ theorem pos_nonzero {p : ℚ} : p > 0 → p ≄ 0 := by
   intro (_ : p > 0)
   show p ≄ 0
   have : sgn p ≃ 1 := gt_zero_sgn.mp ‹p > 0›
-  have : (1:ℤ) ≄ 0 := Integer.one_neqv_zero
+  have : (1:ℤ) ≄ 0 := Integer.nonzero_literal
   have : sgn p ≄ 0 := by prw [←‹sgn p ≃ 1›] ‹(1:ℤ) ≄ 0›
   have : p ≄ 0 := mt sgn_zero.mp ‹sgn p ≄ 0›
   exact this

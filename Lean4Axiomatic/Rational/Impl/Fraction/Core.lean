@@ -206,9 +206,11 @@ theorem from_integer_inject
     := by
   intro (_ : from_integer a₁ ≃ from_integer a₂)
   show a₁ ≃ a₂
+
+  have : (1:ℤ) ≄ 0 := Integer.nonzero_literal
   have : a₁//1 ≃ a₂//1 := ‹from_integer a₁ ≃ from_integer a₂›
   have : a₁ * 1 ≃ a₂ * 1 := this
-  have : a₁ ≃ a₂ := AA.cancelRC (C := (· ≄ 0)) Integer.one_neqv_zero this
+  have : a₁ ≃ a₂ := AA.cancelRC (C := (· ≄ 0)) ‹(1:ℤ) ≄ 0› this
   exact this
 
 scoped instance conversion_props : Conversion.Props (Fraction ℤ) := {

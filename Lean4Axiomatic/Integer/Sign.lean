@@ -138,7 +138,8 @@ A pure sign (i.e., a square root of unity) is its own sign value.
 **Intuition**: Set the magnitude component of `NonzeroWithSign` to one.
 -/
 theorem NonzeroWithSign.for_sign {s : ℤ} [Sqrt1 s] : NonzeroWithSign s s :=
-  have : Positive (1:ℕ) := Natural.one_positive
+  have : (1:ℕ) ≄ 0 := Natural.nonzero_literal
+  have : Positive (1:ℕ) := Signed.positive_defn.mpr ‹(1:ℕ) ≄ 0›
   have : s ≃ s * 1 := Rel.symm AA.identR
   NonzeroWithSign.intro (1:ℕ) ‹Positive (1:ℕ)› ‹s ≃ s * 1›
 
@@ -204,8 +205,12 @@ theorem mul_preserves_nonzeroWithSign
   intro (NonzeroWithSign.intro (m : ℕ) (_ : Positive m) (_ : a ≃ s * m))
   intro (NonzeroWithSign.intro (n : ℕ) (_ : Positive n) (_ : b ≃ t * n))
   show NonzeroWithSign (a * b) (s * t)
+
+  have : m > 0 := Natural.lt_zero_pos.mp ‹Positive m›
+  have : n > 0 := Natural.lt_zero_pos.mp ‹Positive n›
   let mn : ℕ := m * n
-  have : Positive mn := Natural.mul_positive ‹Positive m› ‹Positive n›
+  have : mn > 0 := Natural.mul_positive ‹m > 0› ‹n > 0›
+  have : Positive mn := Natural.lt_zero_pos.mpr ‹mn > 0›
   have : a * b ≃ (s * t) * mn := calc
     _ = a * b                     := rfl
     _ ≃ (s * m) * (t * n)         := by srw [‹a ≃ s * m›, ‹b ≃ t * n›]
@@ -449,23 +454,23 @@ the inputs are equal.
 -/
 theorem ord_sgn_inject
     : {o₁ o₂ : Ordering} → ord_sgn o₁ ≃ ord_sgn o₂ → o₁ = o₂
-| Ordering.lt, Ordering.lt, (_ : -1 ≃ (-1 : ℤ)) =>
+| Ordering.lt, Ordering.lt, (_ : -1 ≃ -1) =>
   rfl
-| Ordering.lt, Ordering.eq, (_ : -1 ≃ (0 : ℤ)) =>
+| Ordering.lt, Ordering.eq, (_ : -1 ≃ 0) =>
   absurd (by assumption) neg_one_neqv_zero
-| Ordering.lt, Ordering.gt, (_ : -1 ≃ (1 : ℤ)) =>
+| Ordering.lt, Ordering.gt, (_ : -1 ≃ 1) =>
   absurd (by assumption) neg_one_neqv_one
-| Ordering.eq, Ordering.lt, (_ : 0 ≃ (-1 : ℤ)) =>
+| Ordering.eq, Ordering.lt, (_ : 0 ≃ -1) =>
   absurd (by assumption) (Rel.symm neg_one_neqv_zero)
-| Ordering.eq, Ordering.eq, (_ : 0 ≃ (0 : ℤ)) =>
+| Ordering.eq, Ordering.eq, (_ : 0 ≃ 0) =>
   rfl
-| Ordering.eq, Ordering.gt, (_ : 0 ≃ (1 : ℤ)) =>
-  absurd (by assumption) (Rel.symm one_neqv_zero)
-| Ordering.gt, Ordering.lt, (_ : 1 ≃ (-1 : ℤ)) =>
+| Ordering.eq, Ordering.gt, (_ : 0 ≃ 1) =>
+  absurd (by assumption) (Rel.symm nonzero_literal)
+| Ordering.gt, Ordering.lt, (_ : 1 ≃ -1) =>
   absurd (by assumption) (Rel.symm neg_one_neqv_one)
-| Ordering.gt, Ordering.eq, (_ : 1 ≃ (0 : ℤ)) =>
-  absurd (by assumption) one_neqv_zero
-| Ordering.gt, Ordering.gt, (_ : 1 ≃ (1 : ℤ)) =>
+| Ordering.gt, Ordering.eq, (_ : 1 ≃ 0) =>
+  absurd (by assumption) nonzero_literal
+| Ordering.gt, Ordering.gt, (_ : 1 ≃ 1) =>
   rfl
 
 end prelim
@@ -652,9 +657,11 @@ The integer `1` is positive.
 
 **Proof intuition**: Carry over the equivalent proof for natural numbers.
 -/
-theorem one_positive : Positive (1 : ℤ) :=
-  have : (1 : ℤ) ≃ coe (1 : ℕ) := Rel.refl
-  positive_intro_nat Natural.one_positive ‹(1 : ℤ) ≃ coe (1 : ℕ)›
+theorem one_positive : Positive 1 :=
+  have : 1 ≃ ((1:ℕ):ℤ) := Rel.refl
+  have : (1:ℕ) ≄ 0 := Natural.nonzero_literal
+  have : Positive (1:ℕ) := Signed.positive_defn.mpr ‹(1:ℕ) ≄ 0›
+  positive_intro_nat ‹Positive (1:ℕ)› ‹1 ≃ ((1:ℕ):ℤ)›
 
 /-- Make `one_positive` available for instance search. -/
 instance one_positive_inst : AP (Positive (1 : ℤ)) := AP.mk one_positive
@@ -707,11 +714,12 @@ Negative one (the negation of one) is a negative integer.
 **Proof intuition**: A negative integer is the negation of a positive natural
 number, in this case one.
 -/
-theorem neg_one_negative : Negative (-1:ℤ) := by
-  have : Positive (1:ℕ) := Natural.one_positive
-  have : (-1:ℤ) ≃ -(coe (1:ℕ)) := Rel.refl
-  have : Negative (-1:ℤ) :=
-    negative_intro_nat ‹Positive (1:ℕ)› ‹(-1:ℤ) ≃ -(coe (1:ℕ))›
+theorem neg_one_negative : Negative (-1) := by
+  have : (1:ℕ) ≄ 0 := Natural.nonzero_literal
+  have : Positive (1:ℕ) := Signed.positive_defn.mpr ‹(1:ℕ) ≄ 0›
+  have : -1 ≃ -((1:ℕ):ℤ) := Rel.refl
+  have : Negative (-1) :=
+    negative_intro_nat ‹Positive (1:ℕ)› ‹-1 ≃ -((1:ℕ):ℤ)›
   exact this
 
 /-- Corollary of trichotomy that saves space in proofs. -/
@@ -739,18 +747,18 @@ theorem sqrt1_cases {a : ℤ} : Sqrt1 a ↔ a ≃ 1 ∨ a ≃ -1 := by
     | AA.OneOfThree.first (_ : a ≃ 0) =>
       apply False.elim
       show False
-      have : (1:ℤ) ≃ 0 := calc
+      have : 1 ≃ 0 := calc
         _ = 1     := rfl
         _ ≃ a * a := Rel.symm ‹Sqrt1 a›.elim
         _ ≃ 0 * a := by srw [‹a ≃ 0›]
         _ ≃ 0     := AA.absorbL
-      exact absurd ‹(1:ℤ) ≃ 0› one_neqv_zero
+      exact absurd ‹1 ≃ 0› nonzero_literal
     | AA.OneOfThree.second (_ : Positive a) =>
       apply Or.inl
       show a ≃ 1
       have (Exists.intro (n : ℕ) (And.intro _ (_ : a ≃ (n:ℤ)))) :=
         positive_elim_nat ‹Positive a›
-      have : ((n * n : ℕ):ℤ) ≃ (1:ℤ) := calc
+      have : ((n * n : ℕ):ℤ) ≃ 1 := calc
         _ = ((n * n : ℕ):ℤ) := rfl
         _ ≃ (n:ℤ) * (n:ℤ)   := AA.compat₂
         _ ≃ a * (n:ℤ)       := by srw [←‹a ≃ (n:ℤ)›]
@@ -769,7 +777,7 @@ theorem sqrt1_cases {a : ℤ} : Sqrt1 a ↔ a ≃ 1 ∨ a ≃ -1 := by
       show a ≃ -1
       have (Exists.intro (n : ℕ) (And.intro _ (_ : a ≃ -(n:ℤ)))) :=
         negative_elim_nat ‹Negative a›
-      have : ((n * n : ℕ):ℤ) ≃ (1:ℤ) := calc
+      have : ((n * n : ℕ):ℤ) ≃ 1 := calc
         _ = ((n * n : ℕ):ℤ)       := rfl
         _ ≃ (n:ℤ) * (n:ℤ)         := AA.compat₂
         _ ≃ (-(-((n:ℤ) * (n:ℤ)))) := Rel.symm neg_involutive
@@ -791,12 +799,12 @@ theorem sqrt1_cases {a : ℤ} : Sqrt1 a ↔ a ≃ 1 ∨ a ≃ -1 := by
     show Sqrt1 a
     match ‹a ≃ 1 ∨ a ≃ -1› with
     | Or.inl (_ : a ≃ 1) =>
-      have : Sqrt1 (1:ℤ) := sqrt1_one
-      have : Sqrt1 a := by prw [←‹a ≃ 1›] ‹Sqrt1 (1:ℤ)›
+      have : Sqrt1 1 := sqrt1_one
+      have : Sqrt1 a := by prw [←‹a ≃ 1›] ‹Sqrt1 1›
       exact this
     | Or.inr (_ : a ≃ -1) =>
-      have : Sqrt1 (-1:ℤ) := sqrt1_neg_one
-      have : Sqrt1 a := by prw [←‹a ≃ -1›] ‹Sqrt1 (-1:ℤ)›
+      have : Sqrt1 (-1) := sqrt1_neg_one
+      have : Sqrt1 a := by prw [←‹a ≃ -1›] ‹Sqrt1 (-1)›
       exact this
 
 /--
@@ -1195,8 +1203,8 @@ theorem neg_zero {a : ℤ} : a ≃ 0 ↔ a ≃ -a := by
       _ ≃ a + a  := mul_two
       _ ≃ a + -a := by srw [‹a ≃ -a›]
       _ ≃ 0      := AA.inverseR
-    have : (2:ℤ) ≃ 0 ∨ a ≃ 0 := mul_split_zero.mp ‹2 * a ≃ 0›
-    have : a ≃ 0 := this.resolve_left two_neqv_zero
+    have : 2 ≃ 0 ∨ a ≃ 0 := mul_split_zero.mp ‹2 * a ≃ 0›
+    have : a ≃ 0 := this.resolve_left nonzero_literal
     exact this
 
 /--

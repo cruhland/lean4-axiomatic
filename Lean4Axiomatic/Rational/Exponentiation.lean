@@ -384,6 +384,7 @@ def smaller (r : Sqrt2Ratio ℤ) : Sqrt2Ratio ℤ :=
     show c > 0 from Integer.mul_cancelL_lt ‹Positive (2:ℤ)› ‹2 * c > 2 * 0›
 
   have : b^2 ≃ 2 * c^2 :=
+    have : (2:ℤ) ≄ 0 := Integer.nonzero_literal
     have : 2 * b^2 ≃ 2 * (2 * c^2) := calc
       _ = 2 * b^2       := rfl
       _ ≃ a^2           := Rel.symm ‹a^2 ≃ 2 * b^2›
@@ -392,7 +393,7 @@ def smaller (r : Sqrt2Ratio ℤ) : Sqrt2Ratio ℤ :=
       _ ≃ (2 * 2) * c^2 := by srw [Natural.pow_two]
       _ ≃ 2 * (2 * c^2) := AA.assoc
     show b^2 ≃ 2 * c^2 from
-      Integer.mul_cancelL Integer.two_neqv_zero ‹2 * b^2 ≃ 2 * (2 * c^2)›
+      Integer.mul_cancelL ‹(2:ℤ) ≄ 0› ‹2 * b^2 ≃ 2 * (2 * c^2)›
 
   show Sqrt2Ratio ℤ from .mk b c ‹b > 0› ‹c > 0› ‹b^2 ≃ 2 * c^2›
 

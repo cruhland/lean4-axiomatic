@@ -120,21 +120,21 @@ theorem even_from_eqv {a b : ℤ} : a ≃ 2 * b → Even a := by
       _ = a         := rfl
       _ ≃ 2 * b     := ‹a ≃ 2 * b›
       _ ≃ 2 * b + 0 := Rel.symm AA.identR
-    have : abs (0:ℤ) < abs 2 := calc
-      _ = abs (0:ℤ) := rfl
-      _ ≃ 0         := abs_zero.mpr Rel.refl
-      _ < 2         := two_gt_zero
-      _ ≃ abs (2:ℤ) := Rel.symm $ abs_ident two_ge_zero
-    have : (0:ℤ) * 2 ≥ 0 := calc
-      _ = (0:ℤ) * 2 := rfl
-      _ ≃ 0         := AA.absorbL
-      _ ≥ 0         := le_refl
+    have : abs 0 < abs 2 := calc
+      _ = abs 0 := rfl
+      _ ≃ 0     := abs_zero.mpr Rel.refl
+      _ < 2     := two_gt_zero
+      _ ≃ abs 2 := Rel.symm $ abs_ident two_ge_zero
+    have : 0 * 2 ≥ 0 := calc
+      _ = 0 * 2 := rfl
+      _ ≃ 0     := AA.absorbL
+      _ ≥ 0     := le_refl
     show FlooredDivision a 2 from {
       quotient := b
       remainder := 0
       div_eqv := ‹a ≃ 2 * b + 0›
-      rem_mag := ‹abs (0:ℤ) < abs 2›
-      rem_sgn := ‹(0:ℤ) * 2 ≥ 0›
+      rem_mag := ‹abs 0 < abs 2›
+      rem_sgn := ‹0 * 2 ≥ 0›
     }
 
   have (And.intro _ (_ : r ≃ 0)) := flooredDiv_unique d₁ d₂
@@ -149,21 +149,21 @@ theorem odd_from_eqv {a b : ℤ} : a ≃ 2 * b + 1 → Odd a := by
   let d₁ := div_floored a 2; let r := d₁.remainder
   let d₂ : FlooredDivision a 2 :=
     -- Could use a numeric tactic for these
-    have : abs (1:ℤ) < abs 2 := calc
-      _ = abs (1:ℤ) := rfl
-      _ ≃ 1         := abs_ident one_ge_zero
-      _ < 2         := two_gt_one
-      _ ≃ abs (2:ℤ) := Rel.symm $ abs_ident two_ge_zero
-    have : (1:ℤ) * 2 ≥ 0 := calc
-      _ = (1:ℤ) * 2 := rfl
-      _ ≃ 2         := AA.identL
-      _ ≥ 0         := two_ge_zero
+    have : abs 1 < abs 2 := calc
+      _ = abs 1 := rfl
+      _ ≃ 1     := abs_ident one_ge_zero
+      _ < 2     := two_gt_one
+      _ ≃ abs 2 := Rel.symm $ abs_ident two_ge_zero
+    have : 1 * 2 ≥ 0 := calc
+      _ = 1 * 2 := rfl
+      _ ≃ 2     := AA.identL
+      _ ≥ 0     := two_ge_zero
     show FlooredDivision a 2 from {
       quotient := b
       remainder := 1
       div_eqv := ‹a ≃ 2 * b + 1›
-      rem_mag := ‹abs (1:ℤ) < abs 2›
-      rem_sgn := ‹(1:ℤ) * 2 ≥ 0›
+      rem_mag := ‹abs 1 < abs 2›
+      rem_sgn := ‹1 * 2 ≥ 0›
     }
   have (And.intro _ (_ : r ≃ 1)) := flooredDiv_unique d₁ d₂
   have : Odd a := odd_rem.mpr ‹r ≃ 1›
@@ -211,11 +211,11 @@ def parity (a : ℤ) : AA.ExactlyOneOfTwo₁ (Even a) (Odd a) :=
       show Either (Even a) (Odd a) from .inr ‹Odd a›
 
   have : ¬(Even a ∧ Odd a) := λ (And.intro (_ : Even a) (_ : Odd a)) =>
-    have : (1:ℤ) ≃ 0 := calc
-      _ = (1:ℤ) := rfl
-      _ ≃ r     := Rel.symm (odd_rem.mp ‹Odd a›)
-      _ ≃ 0     := even_rem.mp ‹Even a›
-    show False from absurd ‹(1:ℤ) ≃ 0› one_neqv_zero
+    have : 1 ≃ 0 := calc
+      _ = 1 := rfl
+      _ ≃ r := Rel.symm (odd_rem.mp ‹Odd a›)
+      _ ≃ 0 := even_rem.mp ‹Even a›
+    show False from absurd ‹1 ≃ 0› nonzero_literal
 
   show AA.ExactlyOneOfTwo₁ (Even a) (Odd a) from {
     atLeastOne := ‹Either (Even a) (Odd a)›

@@ -62,7 +62,7 @@ theorem neg_diff_lt {n m : ℕ} : Negative (n——m) ↔ n < m := by
     intro (_ : Negative (n——m))
     show n < m
     apply Natural.lt_defn_add.mpr
-    show ∃ (k : ℕ), Positive k ∧ m ≃ n + k
+    show ∃ (k : ℕ), k ≄ 0 ∧ m ≃ n + k
     have
       (NonzeroWithSign.intro (k : ℕ) (_ : Positive k) (_ : n——m ≃ -1 * coe k))
         := Generic.negative_iff_sign_neg1.mp ‹Negative (n——m)›
@@ -72,14 +72,16 @@ theorem neg_diff_lt {n m : ℕ} : Negative (n——m) ↔ n < m := by
       m     ≃ _ := Rel.symm Natural.zero_add
       0 + m ≃ _ := Rel.symm ‹n + k ≃ 0 + m›
       n + k ≃ _ := Rel.refl
-    exact Exists.intro k (And.intro ‹Positive k› ‹m ≃ n + k›)
+    have : k ≄ 0 := Signed.positive_defn.mp ‹Positive k›
+    exact Exists.intro k (And.intro ‹k ≄ 0› ‹m ≃ n + k›)
   case mpr =>
     intro (_ : n < m)
     show Negative (n——m)
     apply Generic.negative_iff_sign_neg1.mpr
     show NonzeroWithSign (n——m) (-1)
-    have (Exists.intro k (And.intro (_ : Positive k) (_ : m ≃ n + k))) :=
+    have (Exists.intro k (And.intro (_ : k ≄ 0) (_ : m ≃ n + k))) :=
       Natural.lt_defn_add.mp ‹n < m›
+    have : Positive k := Signed.positive_defn.mpr ‹k ≄ 0›
     apply NonzeroWithSign.intro k ‹Positive k›
     show n——m ≃ -1 * coe k
     have : 0——k ≃ -1 * coe k := neg_diff

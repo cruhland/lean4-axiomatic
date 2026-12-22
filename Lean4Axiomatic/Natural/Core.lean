@@ -70,14 +70,13 @@ class Literals (ℕ : outParam Type) [Constructor.Ops ℕ] [Equality ℕ] where
   literal {n : Nat} : OfNat ℕ n
 
   /-- The numeric literal `0` represents the natural number `zero`. -/
-  literal_zero : OfNat.ofNat (α := ℕ) Nat.zero ≃ zero
+  literal_zero : OfNat.ofNat (nat_lit 0) ≃ zero
 
   /--
   If the numeric literal `ℓ : Nat` represents the natural number `k`, then the
-  literal `Nat.succ ℓ` represents the natural number `step k`.
+  literal `ℓ.succ` represents the natural number `step k`.
   -/
-  literal_step {n : Nat}
-    : OfNat.ofNat (α := ℕ) (Nat.succ n) ≃ step (OfNat.ofNat n)
+  literal_step {n : Nat} : OfNat.ofNat n.succ ≃ step (OfNat.ofNat n)
 
 attribute [implicit_reducible, instance] Literals.literal
 
@@ -192,23 +191,13 @@ theorem step_subst {n₁ n₂ : ℕ} : n₁ ≃ n₂ → step n₁ ≃ step n₂
 Alternative form of `step_neqv_zero` that's useful for showing natural number
 literals are nonzero.
 -/
-theorem eqv_step_neqv_zero {n m : ℕ} : n ≃ step m → n ≄ 0 := by
-  intro (_ : n ≃ step m)
-  show n ≄ 0
-  have : step m ≃ n := Rel.symm ‹n ≃ step m›
+theorem nonzero_literal {n : Nat} : OfNat.ofNat n.succ ≄ 0 :=
+  let m := OfNat.ofNat n
+  let s := OfNat.ofNat n.succ
+  have : s ≃ step m := literal_step
   have : step m ≄ 0 := step_neqv_zero
-  have : n ≄ 0 := AA.substLFn (f := (· ≄ ·)) ‹step m ≃ n› ‹step m ≄ 0›
-  exact this
-
-/-- The natural number 1 is nonzero. -/
-theorem one_neqv_zero : (1:ℕ) ≄ 0 :=
-  have : (1:ℕ) ≃ step 0 := literal_step
-  eqv_step_neqv_zero ‹(1:ℕ) ≃ step 0›
-
-/-- The natural number 2 is nonzero. -/
-theorem two_neqv_zero : (2:ℕ) ≄ 0 :=
-  have : (2:ℕ) ≃ step 1 := literal_step
-  eqv_step_neqv_zero ‹(2:ℕ) ≃ step 1›
+  have : s ≄ 0 := by prw [←‹s ≃ step m›] ‹step m ≄ 0›
+  show OfNat.ofNat n.succ ≄ 0 from this
 
 section universe_polymorphic_induction
 variable [Induction ℕ]
@@ -360,5 +349,22 @@ theorem step_neqv {n : ℕ} : step n ≄ n := by
     apply ih
     show step n ≃ n
     exact AA.inject ‹step (step n) ≃ step n›
+
+variable [Induction.{1} ℕ]
+
+/-- Compute the predecessor of a nonzero natural number. -/
+def step_back {n : ℕ} : n ≄ 0 → { m : ℕ // step m ≃ n } := by
+  apply cases_on (motive := λ n => n ≄ 0 → { m : ℕ // step m ≃ n }) n
+  case zero =>
+    intro (_ : 0 ≄ 0)
+    show { m : ℕ // step m ≃ 0 }
+
+    have : False := absurd Rel.refl ‹0 ≄ 0›
+    have : { m : ℕ // step m ≃ 0 } := ‹False›.elim
+    exact this
+  case step =>
+    intro n _
+    show { m : ℕ // step m ≃ step n }
+    exact Subtype.mk n Rel.refl
 
 end Lean4Axiomatic.Natural
