@@ -13,7 +13,7 @@ open Lean4Axiomatic.Function (
   IndexedFamily fsubst fsubst_refl fsubst_substR fsubst_trans
 )
 open Lean4Axiomatic.Logic (AP)
-open Lean4Axiomatic.Signed (Positive sgn)
+open Lean4Axiomatic.Signed (sgn)
 
 variable {ℕ ℤ : Type} [Natural ℕ] [Integer ℤ]
 

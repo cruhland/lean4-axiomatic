@@ -9,7 +9,7 @@ namespace Lean4Axiomatic.Rational
 
 open Logic (AP iff_subst_covar or_identR or_mapL or_mapR)
 open Metric (abs)
-open Signed (Negative Positive sgn)
+open Signed (sgn)
 
 /--
 Operations pertaining to rational number signedness.
@@ -28,28 +28,12 @@ class Sign.Ops
   -/
   _sgn : ℚ → ℤ
 
-  /-- Holds only for positive rational numbers. -/
-  _Positive : ℚ → Prop
-
-  /-- Holds only for negative rational numbers. -/
-  _Negative : ℚ → Prop
-
 /-- Enables the use of the standard name `sgn` for signum. -/
 instance sgn_ops
     {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ] [Sign.Ops ℚ]
     : Signed.Sgn.Ops ℚ
     := {
   sgn := Sign.Ops._sgn
-}
-
-/-- Enables the use of the standard names `Positive` and `Negative`. -/
-instance signed_ops
-    {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]
-    [Core ℚ] [Sign.Ops ℚ]
-    : Signed.Ops ℚ := {
-  Positive := Sign.Ops._Positive
-  Negative := Sign.Ops._Negative
-  Nonzero := (· ≄ 0)
 }
 
 /-- Properties of rational number signedness. -/
@@ -74,16 +58,8 @@ class Sign.Props
   /-- There are only three possible values of the `sgn` function. -/
   sgn_trichotomy (p : ℚ) : AA.OneOfThree (sgn p ≃ 0) (sgn p ≃ 1) (sgn p ≃ -1)
 
-  /-- A rational number is positive iff its sign is `1`. -/
-  sgn_positive {p : ℚ} : Positive p ↔ sgn p ≃ 1
-
-  /-- A rational number is negative iff its sign is `-1`. -/
-  sgn_negative {p : ℚ} : Negative p ↔ sgn p ≃ -1
-
 alias sgn_compat_mul := Sign.Props.sgn_compat_mul
 alias sgn_from_integer := Sign.Props.sgn_from_integer
-alias sgn_negative := Sign.Props.sgn_negative
-alias sgn_positive := Sign.Props.sgn_positive
 alias sgn_subst := Sign.Props.sgn_subst
 alias sgn_trichotomy := Sign.Props.sgn_trichotomy
 

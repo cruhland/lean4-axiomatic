@@ -6,7 +6,6 @@ public import Lean4Axiomatic.Rational.Impl.Fraction.Core
 
 namespace Lean4Axiomatic.Rational.Impl.Fraction
 
-open Signed (Positive)
 open scoped Lean4Axiomatic.Rational.Impl.Fraction.Naive
 
 variable {ℕ : Type} [Natural ℕ]

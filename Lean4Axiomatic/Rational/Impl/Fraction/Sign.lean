@@ -24,24 +24,8 @@ numerator) that has been scaled down in size by a factor (the denominator).
 -/
 def _sgn (p : Fraction ℤ) : ℤ := sgn p.numerator
 
-/--
-Implementation of a predicate for positive integer fractions.
-
-The easiest definition is to delegate to the signum function.
--/
-def _Positive (p : Fraction ℤ) : Prop := _sgn p ≃ 1
-
-/--
-Implementation of a predicate for negative integer fractions.
-
-The easiest definition is to delegate to the signum function.
--/
-def _Negative (p : Fraction ℤ) : Prop := _sgn p ≃ -1
-
 scoped instance sign_ops : Sign.Ops (Fraction ℤ) := {
   _sgn := _sgn
-  _Positive := _Positive
-  _Negative := _Negative
 }
 
 /--
@@ -166,30 +150,12 @@ theorem sgn_trichotomy
       (-1)            ≃ _ := Rel.refl
     exact AA.OneOfThree.third this
 
-/--
-Integer fractions are positive iff their sign is `1`.
-
-**Property and proof intuition**: True by definition.
--/
-theorem sgn_positive {p : Fraction ℤ} : Positive p ↔ sgn p ≃ 1 :=
-  Iff.intro id id
-
-/--
-Integer fractions are negative iff their sign is `-1`.
-
-**Property and proof intuition**: True by definition.
--/
-theorem sgn_negative {p : Fraction ℤ} : Negative p ↔ sgn p ≃ -1 :=
-  Iff.intro id id
-
 scoped instance sign_props : Sign.Props (Fraction ℤ) := {
   sgn_subst := sgn_subst
   sgn_zero_only_for_zero := sgn_zero_only_for_zero
   sgn_from_integer := sgn_from_integer
   sgn_compat_mul := sgn_compat_mul
   sgn_trichotomy := sgn_trichotomy
-  sgn_positive := sgn_positive
-  sgn_negative := sgn_negative
 }
 
 scoped instance sign : Sign (Fraction ℤ) := {

@@ -136,13 +136,7 @@ theorem two_pos : (2:ℚ) > 0 := by
   have : (2:ℚ) > 0 := gt_zero_sgn.mpr ‹sgn (2:ℚ) ≃ 1›
   exact this
 
-/--
-Positive rationals are nonzero.
-
-**Proof intuition**: Any nonzero rational has a nonzero sign, by the
-contrapositive of `sgn_zero`. In particular, positive rationals have a sign of
-`1`, thus they are nonzero.
--/
+/-- Positive rationals are nonzero. -/
 theorem pos_nonzero {p : ℚ} : p > 0 → p ≄ 0 := by
   intro (_ : p > 0)
   show p ≄ 0
@@ -988,11 +982,7 @@ theorem le_substR_mul_neg {p q r : ℚ} : r < 0 → p ≤ q → r * q ≤ r * p 
     _ ≤ p * r := le_substL_mul_neg ‹r < 0› ‹p ≤ q›
     _ ≃ r * p := mul_comm
 
-/--
-Negative one is less than zero in the rationals.
-
-**Property and proof intuition**: This is consistent with the integers.
--/
+/-- Negative one is less than zero in the rationals. -/
 theorem neg_one_lt_zero : -1 < 0 := calc
   _ ≃ -1         := eqv_refl
   _ ≃ ((-1:ℤ):ℚ) := eqv_symm neg_compat_from_integer

@@ -7,7 +7,6 @@ public import Lean4Axiomatic.Rational.Multiplication
 namespace Lean4Axiomatic.Rational.Impl.Fraction
 
 open Logic (AP)
-open Signed (Positive)
 
 variable {ℕ : Type} [Natural ℕ]
 variable {ℤ : Type} [Integer ℤ]

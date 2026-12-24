@@ -9,7 +9,6 @@ namespace Lean4Axiomatic.Rational.Impl
 open Logic (AP)
 open Fraction.Naive (NaiveFraction)
 open Relation.Equivalence (EqvOp)
-open Signed (Negative Positive Positivity)
 
 /-!
 ## (True) Fractions

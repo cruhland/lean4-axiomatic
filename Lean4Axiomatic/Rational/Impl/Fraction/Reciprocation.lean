@@ -7,7 +7,7 @@ public import Lean4Axiomatic.Rational.Reciprocation
 namespace Lean4Axiomatic.Rational.Impl.Fraction
 
 open Logic (AP)
-open Signed (Positive sgn)
+open Signed (sgn)
 
 variable {ℕ : Type} [Natural ℕ]
 variable {ℤ : Type} [Integer ℤ]
