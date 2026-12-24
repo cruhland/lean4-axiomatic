@@ -629,7 +629,7 @@ signs.
 **Property and proof intuition**: By `sgn_div` and `sgn_from_integer`.
 -/
 theorem sgn_div_integers
-    {a b : ℤ} [Integer.Nonzero b] : sgn ((a:ℚ) / (b:ℚ)) ≃ sgn a * sgn b
+    {a b : ℤ} [AP (b ≄ 0)] : sgn ((a:ℚ) / (b:ℚ)) ≃ sgn a * sgn b
     := calc
   _ = sgn ((a:ℚ) / (b:ℚ))   := rfl
   _ ≃ sgn (a:ℚ) * sgn (b:ℚ) := sgn_div
@@ -1096,6 +1096,8 @@ theorem add_preserves_sign
   have : sgn (a*b * (d*d) + b*b * (c*d)) ≃ s :=
     Integer.add_preserves_sign ‹sgn (a*b * (d*d)) ≃ s› ‹sgn (b*b * (c*d)) ≃ s›
 
+  have : Integer.Nonzero (b * d) := Integer.mul_preserves_nonzero_inst
+  have : AP (b * d ≄ 0) := AP.mk (Integer.nonzero_iff_neqv_zero.mp this)
   calc
     _ = sgn (p + q)                       := rfl
     _ ≃ sgn ((a:ℚ)/b + q)                 := by srw [‹p ≃ a/b›]

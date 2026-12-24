@@ -731,8 +731,8 @@ theorem sgn_diff_pow
       _ = sgn (a - b) * sgn ((0:ℕ):ℤ) := rfl
       _ ≃ sgn (a - b) * sgn (n:ℤ)     := by srw [←‹n ≃ 0›]
   | Or.inr (_ : n > 0) =>
+    have : n ≥ 1 := Natural.gt_zero_iff_ge_one.mp ‹n > 0›
     have : Positive n := Natural.lt_zero_pos.mpr ‹n > 0›
-    have : n ≥ 1 := Natural.positive_ge.mp ‹Positive n›
     have : Positive (n:ℤ) := positive_intro_nat ‹Positive n› Rel.refl
     have : sgn (n:ℤ) ≃ 1 := sgn_positive.mp ‹Positive (n:ℤ)›
     calc

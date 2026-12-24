@@ -993,8 +993,8 @@ Negative one is less than zero in the rationals.
 
 **Property and proof intuition**: This is consistent with the integers.
 -/
-theorem neg_one_lt_zero : (-1:ℚ) < 0 := calc
-  _ ≃ (-1:ℚ)     := eqv_refl
+theorem neg_one_lt_zero : -1 < 0 := calc
+  _ ≃ -1         := eqv_refl
   _ ≃ ((-1:ℤ):ℚ) := eqv_symm neg_compat_from_integer
   _ < ((0:ℤ):ℚ)  := by srw [Integer.neg_one_lt_zero]
   _ = 0          := rfl

@@ -9,7 +9,6 @@ namespace Lean4Axiomatic.Integer.Impl.Generic
 
 open Lean4Axiomatic.Metric (abs)
 open Logic (AP Either)
-open Signed (Positive)
 
 variable
   {ℕ : Type} [Natural ℕ]

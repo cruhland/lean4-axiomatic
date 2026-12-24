@@ -48,11 +48,11 @@ we have `n//n ≃ 1`. Integers at the same scale can be added directly
 addition for fractions.
 -/
 structure Fraction
-    (α : Type) [EqvOp α] [OfNat α 0] [Positivity.Ops α] : Type
+    (α : Type) [EqvOp α] [OfNat α 0] [LT α] : Type
     where
   numerator : α
   denominator : α
-  [denominator_positive : AP (Positive denominator)]
+  [denominator_positive : AP (denominator > 0)]
 
 infix:90 "//" => Fraction.mk
 
@@ -64,22 +64,20 @@ The naive representation of this fraction.
 This simply drops the positive requirement for the denominator. Mainly good for
 reusing naive fraction definitions that still work for true fractions.
 -/
-def naive
-    {α : Type} [EqvOp α] [OfNat α 0] [Positivity.Ops α]
-    : Fraction α → NaiveFraction α
+def naive {α : Type} [EqvOp α] [OfNat α 0] [LT α] : Fraction α → NaiveFraction α
 | a//b => NaiveFraction.mk a b
 
 /--
 Lift a naive fraction to a true fraction, if its denominator is positive.
 -/
 def from_naive
-    {α : Type} [EqvOp α] [OfNat α 0] [Positivity.Ops α] (p : NaiveFraction α)
-    : Positive p.denominator → Fraction α
+    {α : Type} [EqvOp α] [OfNat α 0] [LT α] (p : NaiveFraction α)
+    : p.denominator > 0 → Fraction α
     := by
   revert p; intro (p : NaiveFraction α)
   let pn := p.numerator; let pd := p.denominator
-  intro (_ : Positive pd)
-  have : AP (Positive pd) := AP.mk ‹Positive pd›
+  intro (_ : pd > 0)
+  have : AP (pd > 0) := AP.mk ‹pd > 0›
   exact pn//pd
 
 variable {ℕ : Type} [Natural ℕ]
@@ -106,10 +104,8 @@ theorem eqv_symm {p q : Fraction ℤ} : p ≃ q → q ≃ p :=
 /-- Fraction equivalence is transitive. -/
 theorem eqv_trans {p q r : Fraction ℤ} : p ≃ q → q ≃ r → p ≃ r :=
   let qd := q.denominator
-  have : Positive qd := q.denominator_positive.ev
-  have : Positive qd ∨ Negative qd := Or.inl this
-  have : Integer.Nonzero qd := Integer.nonzero_iff_pos_or_neg.mpr this
-  have : qd ≄ 0 := Integer.nonzero_iff_neqv_zero.mp this
+  have : qd > 0 := q.denominator_positive.ev
+  have : qd ≄ 0 := Integer.neqv_zero_from_gt_zero ‹qd > 0›
   Naive.eqv_trans_nonzero_denom
     (p := p.naive) (q := q.naive) (r := r.naive) ‹qd ≄ 0›
 
@@ -132,7 +128,7 @@ structure.
 integer multiplication.
 -/
 @[gcongr]
-theorem substN {a₁ a₂ b : ℤ} [AP (Positive b)] : a₁ ≃ a₂ → a₁//b ≃ a₂//b := by
+theorem substN {a₁ a₂ b : ℤ} [AP (b > 0)] : a₁ ≃ a₂ → a₁//b ≃ a₂//b := by
   intro (_ : a₁ ≃ a₂)
   show a₁//b ≃ a₂//b
   show a₁ * b ≃ a₂ * b
@@ -150,7 +146,7 @@ integer multiplication.
 -/
 @[gcongr]
 theorem substD
-    {a b₁ b₂ : ℤ} [pb₁ : AP (Positive b₁)] [pb₂ : AP (Positive b₂)]
+    {a b₁ b₂ : ℤ} [pb₁ : AP (b₁ > 0)] [pb₂ : AP (b₂ > 0)]
     : b₁ ≃ b₂ → a//b₁ ≃ a//b₂
     := by
   intro (_ : b₁ ≃ b₂)
@@ -268,17 +264,11 @@ theorem eqv_zero_iff_numerator_eqv_zero
 An integer fraction that's not equivalent to zero has a nonzero numerator.
 
 This lemma is helpful for saving a few steps in proofs.
-
-**Property and proof intuition**: Follows directly from integer fractions being
-zero iff their numerators are.
 -/
-theorem nonzero_numerator
-    (p : Fraction ℤ) [AP (p ≄ 0)] : Integer.Nonzero p.numerator
-    := by
+theorem nonzero_numerator (p : Fraction ℤ) [AP (p ≄ 0)] : p.numerator ≄ 0 := by
   revert p; intro (a//b) (_ : AP (a//b ≄ 0))
   have : a ≃ 0 → a//b ≃ 0 := (eqv_zero_iff_numerator_eqv_zero (p := a//b)).mpr
   have : a ≄ 0 := mt this ‹AP (a//b ≄ 0)›.ev
-  have : Integer.Nonzero a := Integer.nonzero_iff_neqv_zero.mpr this
   exact this
 
 /--

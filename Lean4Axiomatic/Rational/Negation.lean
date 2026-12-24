@@ -18,7 +18,13 @@ class Negation.Ops (ℚ : outParam Type) where
 
 @[reducible] alias neg := Negation.Ops.neg
 
-/-- Enables the use of the `-·` operator for negation. -/
+/--
+Enables the use of the `-·` operator for negation.
+
+To resolve situations with ambiguous literals, it's a default instance with a
+higher priority than `Integer`'s default `Neg` instance.
+-/
+@[default_instance mid+2]
 instance neg_op_inst {ℚ : Type} [Negation.Ops ℚ] : Neg ℚ := {
   neg := neg
 }

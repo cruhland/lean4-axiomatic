@@ -173,15 +173,9 @@ theorem mul_identR {p : Fraction ℤ} : p * 1 ≃ p :=
 
 /--
 A common factor on the left of the numerator and denominator can be removed.
-
-**Property and proof intuition**: A fraction of products, in the numerator and
-denominator, is equivalent to a product of fractions of the factors. If the two
-factors on the left of the numerator and denominator are the same, then the
-corresponding fraction factor is equivalent to one, and doesn't contribute to
-the result.
 -/
 theorem cancelL
-    {a b c : ℤ} [AP (Positive a)] [AP (Positive c)] : (a * b)//(a * c) ≃ b//c
+    {a b c : ℤ} [AP (a > 0)] [AP (c > 0)] : (a * b)//(a * c) ≃ b//c
     := calc
   _ = (a * b)//(a * c) := rfl
   _ = a//a * b//c      := rfl
@@ -190,12 +184,9 @@ theorem cancelL
 
 /--
 A common factor on the right of the numerator and denominator can be removed.
-
-**Property and proof intuition**: This follows from left-cancellation and
-commutativity.
 -/
 theorem cancelR
-    {a b c : ℤ} [AP (Positive a)] [AP (Positive c)] : (b * a)//(c * a) ≃ b//c
+    {a b c : ℤ} [AP (a > 0)] [AP (c > 0)] : (b * a)//(c * a) ≃ b//c
     := calc
   _ = (b * a)//(c * a) := rfl
   _ ≃ (a * b)//(a * c) := by srw [Integer.mul_comm, Integer.mul_comm]
@@ -204,17 +195,9 @@ theorem cancelR
 /--
 Addition of fractions with the same denominator can be accomplished by adding
 their numerators.
-
-**Property intuition**: The numerators are at the same "scale" because the
-denominators are the same, so they can be added as integers.
-
-**Proof intuition**: Evaluate the addition, then pull out the common factor of
-`d` in the numerator using integer distributivity. With a factor of `d` in the
-numerator and denominator, the fraction is the result of multiplication by
-`d//d`, which is `1`. So the common factor can be removed, achieving the goal.
 -/
 theorem add_eqv_denominators
-    {a b d : ℤ} [AP (Positive d)] : a//d + b//d ≃ (a + b)//d
+    {a b d : ℤ} [AP (d > 0)] : a//d + b//d ≃ (a + b)//d
     := calc
   _ = a//d + b//d              := rfl
   _ = (a * d + d * b)//(d * d) := rfl
@@ -243,7 +226,7 @@ theorem mul_distribL {p q r : Fraction ℤ} : p * (q + r) ≃ p * q + p * r := b
   /- Shorter aliases for theorems, to fit them in the below `calc` block. -/
   have int_distribL {a b c : ℤ} : a*(b + c) ≃ a*b + a*c := Integer.mul_distribL
   have add_same_denoms
-      {a b d : ℤ} [AP (Positive d)] : a//d + b//d ≃ (a + b)//d
+      {a b d : ℤ} [AP (d > 0)] : a//d + b//d ≃ (a + b)//d
       :=
     add_eqv_denominators
 

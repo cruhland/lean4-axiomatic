@@ -9,7 +9,7 @@ namespace Lean4Axiomatic.Rational.Impl.Generic
 
 open Logic (AP)
 open Metric (abs)
-open Signed (Positive sgn)
+open Signed (sgn)
 
 variable
   {ℕ ℤ ℚ : Type} [Natural ℕ] [Integer ℤ]

@@ -22,7 +22,7 @@ open Lean4Axiomatic.Metric (abs)
 open Lean4Axiomatic.Natural (pow_step pow_zero step)
 open Lean4Axiomatic.Relation.Equivalence (EqvOp)
 open Lean4Axiomatic.Sequence (InfiniteDescent)
-open Lean4Axiomatic.Signed (Positive sgn)
+open Lean4Axiomatic.Signed (sgn)
 
 open scoped Lean4Axiomatic.Relation.Equivalence.Impl.Subtype
 
@@ -375,13 +375,12 @@ def smaller (r : Sqrt2Ratio ℤ) : Sqrt2Ratio ℤ :=
     show a ≃ 2 * c from Integer.even_eqv ‹Even a›
 
   have : c > 0 :=
-    have : Positive (2:ℤ) := Integer.sgn_positive.mpr Integer.sgn_two_eqv_one
     have : 2 * c > 2 * 0 := calc
       _ = 2 * c := rfl
       _ ≃ a     := Rel.symm ‹a ≃ 2 * c›
       _ > 0     := ‹a > 0›
       _ ≃ 2 * 0 := Rel.symm AA.absorbR
-    show c > 0 from Integer.mul_cancelL_lt ‹Positive (2:ℤ)› ‹2 * c > 2 * 0›
+    show c > 0 from Integer.mul_cancelL_lt Integer.two_gt_zero ‹2 * c > 2 * 0›
 
   have : b^2 ≃ 2 * c^2 :=
     have : (2:ℤ) ≄ 0 := Integer.nonzero_literal
@@ -657,6 +656,8 @@ theorem sgn_diff_pow_pos
   have : Integer.Sqrt1 (sgn (b * d)) :=
     Integer.sqrt1_cases.mpr (Or.inl ‹sgn (b * d) ≃ 1›)
   have : Integer.Nonzero (b * d) := Integer.sgn_nonzero.mpr this
+  have : AP (b * d ≄ 0) :=
+    AP.mk $ Integer.nonzero_iff_neqv_zero.mp ‹Integer.Nonzero (b * d)›
   have sqrt1_sgn_bd_pow {k : ℕ} : Integer.Sqrt1 (sgn ((b * d)^k)) :=
     Integer.sqrt1_cases.mpr (Or.inl sgn_bd_pow)
   have nonzero_bd_pow {k : ℕ} : Integer.Nonzero ((b * d)^k) :=
@@ -704,6 +705,8 @@ theorem sgn_diff_pow_pos
     _ ≃ (((a*d)^k-(b*c)^k:ℤ):ℚ)/(((b*d)^k:ℤ):ℚ)     := by srw [mpℚ]
 
   let ad := a * d; let bc := b * c; let bd := b * d
+  have : AP (bd^n ≄ 0) :=
+    AP.mk $ Integer.nonzero_iff_neqv_zero.mp nonzero_bd_pow
   have sgn_sub_pow_factor
       : sgn (p^n - q^n) ≃ sgn (ad^n - bc^n) * sgn (bd^n)
       := calc
@@ -736,8 +739,6 @@ theorem sgn_diff_pow_pos
 /--
 The greater-than relation between two nonnegative rational numbers is
 maintained when they are both raised to the same positive natural number power.
-
-**Property and proof intuition**: Follows directly from `sgn_diff_pow_pos`.
 -/
 theorem pow_pos_preserves_gt_nonneg
     {p q : ℚ} {n : ℕ} : p > q → q ≥ 0 → n ≥ 1 → p^n > q^n

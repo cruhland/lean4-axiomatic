@@ -354,13 +354,12 @@ theorem div_floored_mulR_quot_eqv
     _ ≃ b * (q₂ * c) + r₂ * c := by srw [AA.assoc]
     _ ≃ b * (c * q₂) + r₂ * c := by srw [AA.comm]
     _ ≃ (b * c) * q₂ + r₂ * c := by srw [←AA.assoc]
-  have : Positive (abs c) := by
+  have : abs c > 0 := by
     have : b * c ≄ 0 := baseDiv_nonzero_divisor d₁.toBaseDivision
     have (And.intro _ (_ : c ≄ 0)) := mul_split_neqv_zero.mp ‹b * c ≄ 0›
     have : 0 ≄ abs c := Rel.symm $ mt abs_zero.mp ‹c ≄ 0›
     have : 0 ≤ abs c := abs_nonneg
     have : abs c > 0 := lt_iff_le_neqv.mpr (And.intro ‹0 ≤ abs c› ‹0 ≄ abs c›)
-    have : Positive (abs c) := gt_zero_iff_pos.mp ‹abs c > 0›
     exact this
   have : abs (r₂ * c) < abs (b * c) := calc
     _ = abs (r₂ * c)   := rfl

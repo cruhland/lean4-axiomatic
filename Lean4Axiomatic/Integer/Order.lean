@@ -395,6 +395,10 @@ theorem neqv_zero_from_gt_zero {a : ℤ} : a > 0 → a ≄ 0 := by
   have : a ≄ 0 := neqv_zero_from_positive ‹Positive a›
   exact this
 
+/-- Instance version of `neqv_zero_from_gt_zero`. -/
+instance nonzero_from_gt_zero_inst {a : ℤ} [AP (a > 0)] : AP (a ≄ 0) :=
+  ‹AP (a > 0)›.map neqv_zero_from_gt_zero
+
 /--
 Equivalence between the _less than_ relation on integers and their
 difference being negative.
@@ -511,41 +515,115 @@ instance add_cancellative_lt
 }
 
 /--
+Convert the _less than_ relation to and from its representation as the sign
+value of the difference of its operands.
+
+**Property intuition**: If a subtraction's result is negative, then its first
+operand must be less than its second.
+
+**Proof intuition**: Use `Negative` as an intermediate step in the conversion.
+-/
+theorem lt_sgn {a b : ℤ} : a < b ↔ sgn (a - b) ≃ -1 := by
+  apply Iff.intro
+  case mp =>
+    intro (_ : a < b)
+    show sgn (a - b) ≃ -1
+    have : Negative (a - b) := lt_iff_neg_diff.mp ‹a < b›
+    have : sgn (a - b) ≃ -1 := sgn_negative.mp this
+    exact this
+  case mpr =>
+    intro (_ : sgn (a - b) ≃ -1)
+    show a < b
+    have : Negative (a - b) := sgn_negative.mpr ‹sgn (a - b) ≃ -1›
+    have : a < b := lt_iff_neg_diff.mpr this
+    exact this
+
+/--
+Integers are less than zero iff they have sign `-1`.
+
+**Proof intuition**: Follows directly from `lt_sgn`.
+-/
+theorem lt_zero_sgn {a : ℤ} : a < 0 ↔ sgn a ≃ -1 := calc
+  _ ↔ a < 0            := Iff.rfl
+  _ ↔ sgn (a - 0) ≃ -1 := lt_sgn
+  _ ↔ sgn a ≃ -1       := by srw [sub_identR]
+
+/--
+Convert the _greater than_ relation to and from its representation as the sign
+value of the difference of its operands.
+
+**Property intuition**: If a subtraction's result is positive, then its first
+operand must be greater than its second.
+
+**Proof intuition**: Use `Positive` as an intermediate step in the conversion.
+-/
+theorem gt_sgn {a b : ℤ} : a > b ↔ sgn (a - b) ≃ 1 := by
+  apply Iff.intro
+  case mp =>
+    intro (_ : a > b)
+    show sgn (a - b) ≃ 1
+    have : Positive (a - b) := gt_iff_pos_diff.mp ‹a > b›
+    have : sgn (a - b) ≃ 1 := sgn_positive.mp this
+    exact this
+  case mpr =>
+    intro (_ : sgn (a - b) ≃ 1)
+    show a > b
+    have : Positive (a - b) := sgn_positive.mpr ‹sgn (a - b) ≃ 1›
+    have : a > b := gt_iff_pos_diff.mpr this
+    exact this
+
+/--
+Integers are greater than zero iff they have sign `1`.
+
+**Proof intuition**: Follows directly from `gt_sgn`.
+-/
+theorem gt_zero_sgn {a : ℤ} : a > 0 ↔ sgn a ≃ 1 := calc
+  _ ↔ a > 0           := Iff.rfl
+  _ ↔ sgn (a - 0) ≃ 1 := gt_sgn
+  _ ↔ sgn a ≃ 1       := by srw [sub_identR]
+
+/--
+The product of a nonzero integer with its sign is always positive.
+
+Useful as a lemma for some proofs in `Rational.Impl.Fraction`.
+-/
+theorem mul_sgn_self_pos {a : ℤ} : a ≄ 0 → a * sgn a > 0 := by
+  intro (_ : a ≄ 0)
+  show a * sgn a > 0
+
+  have : Nonzero a := nonzero_iff_neqv_zero.mpr ‹a ≄ 0›
+  have : sgn (a * sgn a) ≃ 1 := positive_mul_sgn_self ‹Nonzero a›
+  have : a * sgn a > 0 := gt_zero_sgn.mpr ‹sgn (a * sgn a) ≃ 1›
+  exact this
+
+/--
 The `· < ·` relation is preserved when both sides are multiplied on the right
 by the same positive value.
-
-**Property intuition**: Both values are scaled away from zero by the same
-factor, so their ordering won't be affected; positive values become more
-positive and negative values become more negative.
-
-**Proof intuition**: The goal `a * c < b * c` can be expressed as
-`Positive (b * c - a * c)`, which factors into `Positive ((b - a) * c)`. The
-result follows by showing that the two factors being positive means that their
-product is positive.
 -/
 @[gcongr]
-theorem mul_substL_lt {a b c : ℤ} : Positive c → a < b → a * c < b * c := by
-  intro (_ : Positive c) (_ : a < b)
+theorem mul_substL_lt {a b c : ℤ} : c > 0 → a < b → a * c < b * c := by
+  intro (_ : c > 0) (_ : a < b)
   show a * c < b * c
-  have : Positive (b - a)         := gt_iff_pos_diff.mp ‹a < b›
-  have : Positive ((b - a) * c)   := mul_preserves_positive this ‹Positive c›
-  have : Positive (b * c - a * c) := by prw [mul_distribR_sub] this
-  have : a * c < b * c            := gt_iff_pos_diff.mpr this
+
+  have : sgn c ≃ 1 := gt_zero_sgn.mp ‹c > 0›
+  have : sgn (b - a) ≃ 1 := gt_sgn.mp ‹b > a›
+  have : sgn (b * c - a * c) ≃ 1 := calc
+    _ = sgn (b * c - a * c) := rfl
+    _ ≃ sgn ((b - a) * c)   := by srw [←mul_distribR_sub]
+    _ ≃ sgn (b - a) * sgn c := sgn_compat_mul
+    _ ≃ 1 * sgn c           := by srw [‹sgn (b - a) ≃ 1›]
+    _ ≃ sgn c               := mul_identL
+    _ ≃ 1                   := by srw [‹sgn c ≃ 1›]
+  have : a * c < b * c := gt_sgn.mpr ‹sgn (b * c - a * c) ≃ 1›
   exact this
 
 /--
 The `· < ·` relation is preserved when both sides are multiplied on the left
 by the same positive value.
-
-**Property intuition**: Both values are scaled away from zero by the same
-factor, so their ordering won't be affected; positive values become more
-positive and negative values become more negative.
-
-**Proof intuition**: Use commutativity and substitute on the other side.
 -/
 @[gcongr]
-theorem mul_substR_lt {a b c : ℤ} : Positive c → a < b → c * a < c * b := by
-  intro (_ : Positive c) (_ : a < b)
+theorem mul_substR_lt {a b c : ℤ} : c > 0 → a < b → c * a < c * b := by
+  intro (_ : c > 0) (_ : a < b)
   show c * a < c * b
   calc
     _ = c * a := rfl
@@ -554,51 +632,29 @@ theorem mul_substR_lt {a b c : ℤ} : Positive c → a < b → c * a < c * b := 
     _ ≃ c * b := AA.comm
 
 instance mul_substitutive_lt
-    : AA.Substitutive₂ (α := ℤ) (· * ·) Positive (· < ·) (· < ·)
+    : AA.Substitutive₂ (α := ℤ) (· * ·) (· > 0) (· < ·) (· < ·)
     := {
   substitutiveL := { subst₂ := mul_substL_lt }
   substitutiveR := { subst₂ := mul_substR_lt }
 }
 
+/-- The product of positive integers is positive. -/
+theorem mul_preserves_pos {a b : ℤ} : a > 0 → b > 0 → a * b > 0 := by
+  intro (_ : a > 0) (_ : b > 0)
+  show a * b > 0
+
+  calc
+    _ = a * b := rfl
+    _ > 0 * b := by srw [‹a > 0›]
+    _ ≃ 0     := AA.absorbL
+
 /--
-The `· < ·` relation on products with the same (positive) left factor is
-preserved when that factor is removed from both products.
-
-**Property intuition**: Both values are scaled towards zero by the same factor,
-so their ordering won't be affected; positive values become less positive and
-negative values become less negative.
-
-**Proof intuition**: The assumption `c * a < c * b` can be expressed as
-`Positive (c * b - c * a)`, which factors into `Positive (c * (b - a))`. Thus
-`c` and `b - a` must have the same sign, and since `c` is positive, `b - a` is
-as well, giving the result.
+Useful in `Rational.Impl.Fraction` for having expressions in denominators.
 -/
-theorem mul_cancelL_lt {a b c : ℤ} : Positive c → c * a < c * b → a < b := by
-  intro (_ : Positive c) (_ : c * a < c * b)
-  show a < b
-  have : Positive (c * b - c * a) := gt_iff_pos_diff.mp ‹c * a < c * b›
-  apply gt_iff_pos_diff.mpr
-  show Positive (b - a)
-  have : Positive (c * (b - a)) :=
-    by prw [←mul_distribL_sub] ‹Positive (c * b - c * a)›
-  have : SameSign c (b - a) :=
-    positive_mul_iff_same_sign.mp ‹Positive (c * (b - a))›
-  have : Positive (b - a) :=
-    same_sign_positive ‹SameSign c (b - a)› ‹Positive c›
-  exact this
-
-theorem mul_cancellativeL_lt
-    : AA.CancellativeOn Hand.L (α := ℤ) (· * ·) Positive (· < ·) (· < ·)
-    := {
-  cancel := mul_cancelL_lt
-}
-
-instance mul_cancellative_lt
-    : AA.Cancellative (α := ℤ) (· * ·) Positive (· < ·) (· < ·)
-    := {
-  cancellativeL := mul_cancellativeL_lt
-  cancellativeR := AA.cancelR_from_cancelL mul_cancellativeL_lt
-}
+instance mul_preserves_pos_inst
+    {a b : ℤ} [AP (a > 0)] [AP (b > 0)] : AP (a * b > 0)
+    :=
+  AP.mk $ mul_preserves_pos ‹AP (a > 0)›.ev ‹AP (b > 0)›.ev
 
 /--
 Negation reverses order.
@@ -695,74 +751,6 @@ theorem ge_split {a b : ℤ} : a ≥ b ↔ a > b ∨ a ≃ b := calc
   _ ↔ a > b ∨ a ≃ b := iff_subst_covar or_mapR Fn.swap
 
 /--
-Convert the _less than_ relation to and from its representation as the sign
-value of the difference of its operands.
-
-**Property intuition**: If a subtraction's result is negative, then its first
-operand must be less than its second.
-
-**Proof intuition**: Use `Negative` as an intermediate step in the conversion.
--/
-theorem lt_sgn {a b : ℤ} : a < b ↔ sgn (a - b) ≃ -1 := by
-  apply Iff.intro
-  case mp =>
-    intro (_ : a < b)
-    show sgn (a - b) ≃ -1
-    have : Negative (a - b) := lt_iff_neg_diff.mp ‹a < b›
-    have : sgn (a - b) ≃ -1 := sgn_negative.mp this
-    exact this
-  case mpr =>
-    intro (_ : sgn (a - b) ≃ -1)
-    show a < b
-    have : Negative (a - b) := sgn_negative.mpr ‹sgn (a - b) ≃ -1›
-    have : a < b := lt_iff_neg_diff.mpr this
-    exact this
-
-/--
-Integers are less than zero iff they have sign `-1`.
-
-**Proof intuition**: Follows directly from `lt_sgn`.
--/
-theorem lt_zero_sgn {a : ℤ} : a < 0 ↔ sgn a ≃ -1 := calc
-  _ ↔ a < 0            := Iff.rfl
-  _ ↔ sgn (a - 0) ≃ -1 := lt_sgn
-  _ ↔ sgn a ≃ -1       := by srw [sub_identR]
-
-/--
-Convert the _greater than_ relation to and from its representation as the sign
-value of the difference of its operands.
-
-**Property intuition**: If a subtraction's result is positive, then its first
-operand must be greater than its second.
-
-**Proof intuition**: Use `Positive` as an intermediate step in the conversion.
--/
-theorem gt_sgn {a b : ℤ} : a > b ↔ sgn (a - b) ≃ 1 := by
-  apply Iff.intro
-  case mp =>
-    intro (_ : a > b)
-    show sgn (a - b) ≃ 1
-    have : Positive (a - b) := gt_iff_pos_diff.mp ‹a > b›
-    have : sgn (a - b) ≃ 1 := sgn_positive.mp this
-    exact this
-  case mpr =>
-    intro (_ : sgn (a - b) ≃ 1)
-    show a > b
-    have : Positive (a - b) := sgn_positive.mpr ‹sgn (a - b) ≃ 1›
-    have : a > b := gt_iff_pos_diff.mpr this
-    exact this
-
-/--
-Integers are greater than zero iff they have sign `1`.
-
-**Proof intuition**: Follows directly from `gt_sgn`.
--/
-theorem gt_zero_sgn {a : ℤ} : a > 0 ↔ sgn a ≃ 1 := calc
-  _ ↔ a > 0           := Iff.rfl
-  _ ↔ sgn (a - 0) ≃ 1 := gt_sgn
-  _ ↔ sgn a ≃ 1       := by srw [sub_identR]
-
-/--
 Converts the _greater than or equivalent to_ relation on integers to and from
 its _signum_ function representation.
 
@@ -838,6 +826,39 @@ theorem ge_zero_sgn {a : ℤ} : a ≥ 0 ↔ sgn a ≄ -1 := calc
   _ ↔ a ≥ 0            := Iff.rfl
   _ ↔ sgn (a - 0) ≄ -1 := ge_sgn
   _ ↔ sgn a ≄ -1       := iff_subst_contra mt (by srw [sub_identR])
+
+/--
+The `· < ·` relation on products with the same (positive) left factor is
+preserved when that factor is removed from both products.
+-/
+theorem mul_cancelL_lt {a b c : ℤ} : c > 0 → c * a < c * b → a < b := by
+  intro (_ : c > 0) (_ : c * a < c * b)
+  show a < b
+
+  have : sgn (c * b - c * a) ≃ 1 := gt_sgn.mp ‹c * b > c * a›
+  have : sgn c ≃ 1 := gt_zero_sgn.mp ‹c > 0›
+  have : sgn (b - a) ≃ 1 := calc
+    _ = sgn (b - a)         := rfl
+    _ ≃ 1 * sgn (b - a)     := Rel.symm AA.identL
+    _ ≃ sgn c * sgn (b - a) := by srw [←‹sgn c ≃ 1›]
+    _ ≃ sgn (c * (b - a))   := Rel.symm sgn_compat_mul
+    _ ≃ sgn (c * b - c * a) := by srw [mul_distribL_sub]
+    _ ≃ 1                   := ‹sgn (c * b - c * a) ≃ 1›
+  have : a < b := gt_sgn.mpr ‹sgn (b - a) ≃ 1›
+  exact this
+
+theorem mul_cancellativeL_lt
+    : AA.CancellativeOn Hand.L (α := ℤ) (· * ·) (· > 0) (· < ·) (· < ·)
+    := {
+  cancel := mul_cancelL_lt
+}
+
+instance mul_cancellative_lt
+    : AA.Cancellative (α := ℤ) (· * ·) (· > 0) (· < ·) (· < ·)
+    := {
+  cancellativeL := mul_cancellativeL_lt
+  cancellativeR := AA.cancelR_from_cancelL mul_cancellativeL_lt
+}
 
 /--
 The only sign value greater than zero, is one.
@@ -1401,17 +1422,16 @@ theorem lt_inc {a : ℤ} : a < a + 1 := by
     (-1)          ≃ _ := Rel.refl
   prw [←‹a - (a + 1) ≃ -1›] neg_one_negative
 
-/--
-Zero is less than one (in the integers).
+/-- Zero is less than one (in the integers). -/
+theorem zero_lt_one : 0 < 1 := calc
+  _ = 0     := rfl
+  _ < 0 + 1 := lt_inc
+  _ ≃ 1     := add_identL
 
-**Property and proof definition**: A direct consequence of `lt_inc`.
--/
-theorem zero_lt_one : (0:ℤ) < 1 := by
-  have : (0:ℤ) < 0 + 1 := lt_inc
-  prw [add_identL] ‹(0:ℤ) < 0 + 1›
+instance zero_lt_one_inst : AP (0 < 1) := AP.mk zero_lt_one
 
 /-- The integer one is greater than or equivalent to zero. -/
-theorem one_ge_zero : (1:ℤ) ≥ 0 := ge_split.mpr (.inl zero_lt_one)
+theorem one_ge_zero : 1 ≥ 0 := ge_split.mpr (.inl zero_lt_one)
 
 /--
 Negative one is less than zero (in the integers).

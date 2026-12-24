@@ -62,10 +62,10 @@ theorem sgn_subst {p₁ p₂ : Fraction ℤ} : p₁ ≃ p₂ → sgn p₁ ≃ sg
 
   have : a//b ≃ c//d := ‹p₁ ≃ p₂›
   have : a * d ≃ c * b := ‹a//b ≃ c//d›
-  have : Positive b := ‹AP (Positive b)›.ev
-  have : sgn b ≃ 1 := Integer.sgn_positive.mp this
-  have : Positive d := ‹AP (Positive d)›.ev
-  have : sgn d ≃ 1 := Integer.sgn_positive.mp this
+  have : b > 0 := ‹AP (b > 0)›.ev
+  have : sgn b ≃ 1 := Integer.gt_zero_sgn.mp this
+  have : d > 0 := ‹AP (d > 0)›.ev
+  have : sgn d ≃ 1 := Integer.gt_zero_sgn.mp this
   calc
     _ = sgn p₁        := rfl
     _ = sgn (a//b)    := rfl

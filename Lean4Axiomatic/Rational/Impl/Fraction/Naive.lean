@@ -8,7 +8,7 @@ namespace Lean4Axiomatic.Rational.Impl.Fraction.Naive
 open Coe (coe)
 open Integer (Nonzero)
 open Natural (step)
-open Signed (Positive)
+open Signed (sgn)
 
 /-!
 ## Naive fractions
@@ -425,27 +425,29 @@ This is an alternative to the nonzero-denominators approach above, which is in
 some ways nicer because it restricts negative values to the numerator only. The
 sign of the fraction is then fully determined by the numerator, while the
 denominator's only role is to represent the size of the numerator's units.
-
-**Proof intuition**: The denominator of a sum of fractions is the product of
-the denominators of those fractions. And the product of two positive integers
-is always positive.
 -/
 theorem add_preserves_positive_denominators
     {p q : NaiveFraction ℤ}
-    : Positive p.denominator → Positive q.denominator
-    → Positive ((p + q).denominator)
+    : p.denominator > 0 → q.denominator > 0 → (p + q).denominator > 0
     := by
   revert p; intro (pn//pd); let p := pn//pd
   revert q; intro (qn//qd); let q := qn//qd
-  intro (_ : Positive p.denominator) (_ : Positive q.denominator)
-  show Positive (p + q).denominator
+  intro (_ : pd > 0) (_ : qd > 0)
+  show (p + q).denominator > 0
 
-  have : Positive pd := ‹Positive p.denominator›
-  have : Positive qd := ‹Positive q.denominator›
-  have : Positive ((pn * qd + pd * qn)//(pd * qd)).denominator :=
-    Integer.mul_preserves_positive ‹Positive pd› ‹Positive qd›
-  have : Positive (pd * qd) := this
-  have : Positive ((p + q).denominator) := this
+  have : sgn pd ≃ 1 := Integer.gt_zero_sgn.mp ‹pd > 0›
+  have : sgn qd ≃ 1 := Integer.gt_zero_sgn.mp ‹qd > 0›
+  have : sgn (pd * qd) ≃ 1 := calc
+    _ = sgn (pd * qd)   := rfl
+    _ ≃ sgn pd * sgn qd := Integer.sgn_compat_mul
+    _ ≃ 1 * sgn qd      := by srw [‹sgn pd ≃ 1›]
+    _ ≃ sgn qd          := AA.identL
+    _ ≃ 1               := by srw [‹sgn qd ≃ 1›]
+
+  have : ((pn * qd + pd * qn)//(pd * qd)).denominator > 0 :=
+    Integer.gt_zero_sgn.mpr ‹sgn (pd * qd) ≃ 1›
+  have : pd * qd > 0 := this
+  have : (p + q).denominator > 0 := this
   exact this
 
 end Lean4Axiomatic.Rational.Impl.Fraction.Naive

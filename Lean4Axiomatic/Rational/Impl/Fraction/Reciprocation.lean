@@ -24,8 +24,8 @@ argument so that usages of the `·⁻¹` syntax don't need to explicitly pass it
 -/
 def reciprocal (p : Fraction ℤ) [AP (p ≄ 0)] : Fraction ℤ := by
   revert p; intro (a//b) (_ : AP (a//b ≄ 0))
-  have : Integer.Nonzero a := nonzero_numerator (a//b)
-  have : AP (Positive (a * sgn a)) := Integer.positive_mul_sgn_self_inst
+  have : a ≄ 0 := nonzero_numerator (a//b)
+  have : AP (a * sgn a > 0) := AP.mk $ Integer.mul_sgn_self_pos ‹a ≄ 0›
   exact (b * sgn a)//(a * sgn a)
 
 scoped instance reciprocation_ops : Reciprocation.Ops (Fraction ℤ) := {
@@ -62,8 +62,10 @@ theorem recip_subst
     _ ≃ (d * a) * (sgn c * sgn a) := by srw [AA.comm]
     _ ≃ (d * sgn c) * (a * sgn a) := AA.expr_xxfxxff_lr_swap_rl
 
-  have : Integer.Nonzero a := nonzero_numerator p₁
-  have : Integer.Nonzero c := nonzero_numerator p₂
+  have : a ≄ 0 := nonzero_numerator p₁
+  have : AP (a * sgn a > 0) := AP.mk $ Integer.mul_sgn_self_pos ‹a ≄ 0›
+  have : c ≄ 0 := nonzero_numerator p₂
+  have : AP (c * sgn c > 0) := AP.mk $ Integer.mul_sgn_self_pos ‹c ≄ 0›
   calc
     _ = p₁⁻¹                     := rfl
     _ = (a//b)⁻¹                 := rfl
@@ -83,8 +85,9 @@ theorem mul_inverseL {p : Fraction ℤ} [AP (p ≄ 0)] : p⁻¹ * p ≃ 1 := by
   revert p; intro (pn//pd); let p := pn//pd; intro (_ : AP (p ≄ 0))
   show p⁻¹ * p ≃ 1
 
-  have : Integer.Nonzero pn := nonzero_numerator p
-  have num_denom_same {a : ℤ} [AP (Positive a)] : a//a ≃ 1 :=
+  have : pn ≄ 0 := nonzero_numerator p
+  have : AP (pn * sgn pn > 0) := AP.mk $ Integer.mul_sgn_self_pos ‹pn ≄ 0›
+  have num_denom_same {a : ℤ} [AP (a > 0)] : a//a ≃ 1 :=
     eqv_one_iff_numer_eqv_denom.mpr Rel.refl
 
   calc
@@ -121,14 +124,11 @@ scoped instance reciprocation : Reciprocation (Fraction ℤ) := {
 A fraction with a positive numerator is not equivalent to zero.
 
 This is a trivial lemma to enable the instance version below.
-
-**Property and proof intuition**: We already know that fractions with nonzero
-numerators are not equivalent to zero; a positive numerator is nonzero.
 -/
 theorem nonzero_from_positive_numer
-    {a b : ℤ} [AP (Positive a)] [AP (Positive b)] : a//b ≄ 0
+    {a b : ℤ} [AP (a > 0)] [AP (b > 0)] : a//b ≄ 0
     := by
-  have : a ≄ 0 := Integer.neqv_zero_from_positive ‹AP (Positive a)›.ev
+  have : a ≄ 0 := Integer.neqv_zero_from_gt_zero ‹AP (a > 0)›.ev
   have : a//b ≄ 0 := mt eqv_zero_iff_numerator_eqv_zero.mp this
   exact this
 
@@ -137,7 +137,7 @@ This instance exists to allow a clean syntax for the reciprocal in
 `recip_positive`.
 -/
 scoped instance nonzero_from_positive_numer_inst
-    {a b : ℤ} [AP (Positive a)] [AP (Positive b)] : AP (a//b ≄ 0)
+    {a b : ℤ} [AP (a > 0)] [AP (b > 0)] : AP (a//b ≄ 0)
     :=
   AP.mk nonzero_from_positive_numer
 
@@ -153,9 +153,12 @@ to become the denominator.
 equivalent to `1` and drop out, because `a` is positive.
 -/
 theorem recip_positive
-    {a b : ℤ} [AP (Positive a)] [AP (Positive b)] : (a//b)⁻¹ ≃ b//a
+    {a b : ℤ} [AP (a > 0)] [AP (b > 0)] : (a//b)⁻¹ ≃ b//a
     := by
-  have : sgn a ≃ 1 := Integer.sgn_positive.mp ‹AP (Positive a)›.ev
+  have : sgn a ≃ 1 := Integer.gt_zero_sgn.mp ‹AP (a > 0)›.ev
+  have : a ≄ 0 := Integer.neqv_zero_from_gt_zero ‹AP (a > 0)›.ev
+  have : AP (a * sgn a > 0) := AP.mk $ Integer.mul_sgn_self_pos ‹a ≄ 0›
+
   calc
     _ = (a//b)⁻¹                 := rfl
     _ = (b * sgn a)//(a * sgn a) := rfl

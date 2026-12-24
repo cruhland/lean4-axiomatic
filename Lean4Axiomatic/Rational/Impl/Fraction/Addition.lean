@@ -22,13 +22,11 @@ results in a positive denominator if the input denominators are positive.
 -/
 def add (p q : Fraction ℤ) : Fraction ℤ :=
   let sum := p.naive + q.naive
-  have : Positive p.denominator := p.denominator_positive.ev
-  have : Positive q.denominator := q.denominator_positive.ev
-  have : Positive sum.denominator :=
-    Naive.add_preserves_positive_denominators
-      ‹Positive p.denominator›
-      ‹Positive q.denominator›
-  from_naive sum ‹Positive sum.denominator›
+  let pd := p.denominator; let qd := q.denominator; let sd := sum.denominator
+  have : pd > 0 := p.denominator_positive.ev
+  have : qd > 0 := q.denominator_positive.ev
+  have : sd > 0 := Naive.add_preserves_positive_denominators ‹pd > 0› ‹qd > 0›
+  from_naive sum ‹sd > 0›
 
 scoped instance addition_ops : Addition.Ops (Fraction ℤ) := {
   add := add

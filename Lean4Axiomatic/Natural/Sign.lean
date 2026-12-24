@@ -63,15 +63,6 @@ instance positive_substitutive
   subst₁ := positive_subst
 }
 
-/--
-The successor of any natural number is positive.
-
-**Intuition**: By the axioms, successors are not zero, and positive numbers are
-exactly the nonzero numbers.
--/
-theorem step_positive {n : ℕ} : Positive (step n) :=
-  Signed.positive_defn.mpr step_neqv_zero
-
 -- TODO: move/remove each definition until Positive is gone
 
 end Lean4Axiomatic.Natural

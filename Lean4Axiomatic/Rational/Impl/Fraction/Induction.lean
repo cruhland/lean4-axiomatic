@@ -24,12 +24,9 @@ forming a fraction directly from the integers.
 **Property intuition**: Making this property true is one of the reasons for
 introducing formal fractions to begin with: to have a consistent inverse of
 multiplication for integers.
-
-**Proof intuition**: Expanding the defintions of fractions and division, and
-then simplifying via algebraic identities, gives the result.
 -/
 theorem div_eqv_fraction
-    {a b : ℤ} [AP (Positive b)] : (a : Fraction ℤ) / b ≃ a//b
+    {a b : ℤ} [AP (b > 0)] : (a : Fraction ℤ) / b ≃ a//b
     := calc
   _ = (a : Fraction ℤ) / b := rfl
   _ = (a//1) / (b//1)      := rfl
@@ -47,7 +44,7 @@ def ind_ratio
   intro (a//b); let p := a//b
   show motive p
 
-  have : AP (b ≄ 0) := ‹AP (Positive b)›.map Integer.neqv_zero_from_positive
+  have : AP (b ≄ 0) := ‹AP (b > 0)›.map Integer.neqv_zero_from_gt_zero
   have : motive (a / b) := ctx.on_ratio a b
   have : motive (a//b)  := fsubst div_eqv_fraction ‹motive (a / b)›
   have : motive p       := this
@@ -69,8 +66,8 @@ theorem ind_ratio_subst
   intro (_ : p₁ ≃ p₂)
   show fsubst ‹p₁ ≃ p₂› (ctx.ind_ratio p₁) ≃ ctx.ind_ratio p₂
 
-  have : AP (b₁ ≄ 0) := ‹AP (Positive b₁)›.map Integer.neqv_zero_from_positive
-  have : AP (b₂ ≄ 0) := ‹AP (Positive b₂)›.map Integer.neqv_zero_from_positive
+  have : AP (b₁ ≄ 0) := ‹AP (b₁ > 0)›.map Integer.neqv_zero_from_gt_zero
+  have : AP (b₂ ≄ 0) := ‹AP (b₂ > 0)›.map Integer.neqv_zero_from_gt_zero
 
   let r₁ := (a₁:Fraction ℤ) / b₁; let r₂ := (a₂:Fraction ℤ) / b₂
   have : r₁ ≃ p₁ := div_eqv_fraction
@@ -104,10 +101,9 @@ theorem ind_ratio_eval
   let sb := sgn b; let asb := a * sb; let bsb := b * sb
 
   -- Nonzero instances for values in denominators
-  have : Integer.Nonzero b := Integer.nonzero_iff_neqv_zero.mpr ‹AP (b ≄ 0)›.ev
-  have : Positive bsb := Integer.positive_mul_sgn_self ‹Integer.Nonzero b›
-  have : AP (Positive bsb) := AP.mk ‹Positive bsb›
-  have : AP (bsb ≄ 0) := ‹AP (Positive bsb)›.map Integer.neqv_zero_from_positive
+  have : bsb > 0 := Integer.mul_sgn_self_pos ‹AP (b ≄ 0)›.ev
+  have : AP (bsb > 0) := AP.mk ‹bsb > 0›
+  have : AP (bsb ≄ 0) := AP.mk $ Integer.neqv_zero_from_gt_zero ‹bsb > 0›
   have : AP ((b:Fℤ) * sb ≄ 0) := ‹AP (bsb ≄ 0)›.map $ mt $ by
     intro (_ : (b:Fℤ) * sb ≃ 0)
     show b * sb ≃ 0

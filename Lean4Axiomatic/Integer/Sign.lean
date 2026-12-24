@@ -1853,15 +1853,8 @@ theorem sgn_compat_neg {a : ℤ} : sgn (-a) ≃ -(sgn a) := calc
   (-1) * sgn a         ≃ _ := mul_neg_one
   (-(sgn a))           ≃ _ := Rel.refl
 
-/--
-The product of a nonzero integer with its sign is always positive.
-
-**Property intuition**: Mulplying a number by its sign does nothing for a
-positive number, but it "cancels out" the negation of a negative number.
-
-**Proof intuition**: Follows directly from algebraic properties of `sgn`.
--/
-theorem positive_mul_sgn_self {a : ℤ} : Nonzero a → Positive (a * sgn a) := by
+/-- The product of a nonzero integer with its sign is always positive. -/
+theorem positive_mul_sgn_self {a : ℤ} : Nonzero a → sgn (a * sgn a) ≃ 1 := by
   intro (_ : Nonzero a)
   have : Sqrt1 (sgn a) := sgn_nonzero.mp ‹Nonzero a›
   have : sgn a * sgn a ≃ 1 := this.elim
@@ -1870,14 +1863,15 @@ theorem positive_mul_sgn_self {a : ℤ} : Nonzero a → Positive (a * sgn a) := 
     sgn a * sgn (sgn a) ≃ _ := by srw [sgn_idemp]
     sgn a * sgn a       ≃ _ := ‹sgn a * sgn a ≃ 1›
     1                   ≃ _ := Rel.refl
-  have : Positive (a * sgn a) := sgn_positive.mpr ‹sgn (a * sgn a) ≃ 1›
   exact this
 
+/-
 /-- Instance version of `positive_mul_sgn_self`. -/
 instance positive_mul_sgn_self_inst
     {a : ℤ} [Nonzero a] : AP (Positive (a * sgn a))
     :=
   AP.mk (positive_mul_sgn_self ‹Nonzero a›)
+-/
 
 /--
 Extract a positive natural number "magnitude" from a nonzero integer, such that
